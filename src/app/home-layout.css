@@ -1,5 +1,7 @@
 [data-portfolio] { --card-gap: clamp(62px, 8.5vw, 126px); }
 
+.reveal-section :is(h2, h3), .education-degree { color: var(--accent); }
+
 .glass-card, .contact-section .form-card {
   background: var(--surface);
   border: 1px solid var(--accent-outline);
@@ -248,7 +250,6 @@
   padding: clamp(18px, 2.55vw, 33px);
   border-radius: 17px;
 }
-.education-heading h2, .education-degree, .education-card h3 { color: var(--accent); }
 .education-card h3 { line-height: 1.13; }
 .education-topics { margin-top: 13px; }
 .education-topics li {

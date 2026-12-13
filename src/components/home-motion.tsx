@@ -48,13 +48,19 @@ function pathAroundCard(start: Point, end: Point, card: CardBounds, width: numbe
     + " " + at(end.x + side * 77, end.y - 56) + " " + at(end.x, end.y);
 }
 
-function workPath(start: Point, end: Point, bounds: CardBounds, width: number, mobile: boolean) {
-  if (mobile) return pathAroundCard(start, end, bounds, width, false);
-  const aisle = { x: start.x, y: bounds.bottom + 39 };
-  const rise = end.y - aisle.y;
-  return pathAroundCard(start, aisle, bounds, width, false)
-    + ` C${aisle.x + 29} ${aisle.y + rise * .18} ${aisle.x - 30} ${aisle.y + rise * .29} ${aisle.x} ${aisle.y + rise * .48}`
-    + ` S${end.x + 38} ${end.y - rise * .20} ${end.x} ${end.y}`;
+function pathThroughBoard(start: Point, end: Point, laneX: number, enterY: number, exitY: number, curl: number) {
+  const approach = enterY - start.y;
+  const channel = exitY - enterY;
+  const departure = end.y - exitY;
+  const at = (x: number, y: number) => x.toFixed(1) + " " + y.toFixed(1);
+  return "M" + at(start.x, start.y)
+    + " C" + at(start.x + (laneX - start.x) * .4, start.y + approach * .40)
+    + " " + at(laneX - 7, enterY - approach * .22) + " " + at(laneX, enterY)
+    + " C" + at(laneX + 4, enterY + channel * .35) + " " + at(laneX - 4, exitY - channel * .27)
+    + " " + at(laneX, exitY)
+    + " C" + at(laneX + 5, exitY + departure * .34)
+    + " " + at(end.x + curl, end.y - departure * .29)
+    + " " + at(end.x, end.y);
 }
 
 export function HomeMotion() {
@@ -93,6 +99,7 @@ export function HomeMotion() {
     const head = svg.querySelector<SVGGElement>("[data-trace-head]")!;
     const anchors = stages.map((id) => page.querySelector<HTMLElement>('[data-trace-point="' + id + '"]')!);
     const chapters = stages.map((id) => page.querySelector<HTMLElement>('[data-stage="' + id + '"]')!);
+    const workBoard = chapters[workIndex].querySelector<HTMLElement>(".work-grid")!;
     const projectCards = Array.from(chapters[workIndex].querySelectorAll<HTMLElement>("[data-project-motion]"));
     const visibleProjects = new Set<HTMLElement>();
     const narrow = matchMedia("(max-width: 760px)");
@@ -248,19 +255,24 @@ export function HomeMotion() {
           right: Math.max(openingCard.right, closingCard.right) - bounds.left,
           top: openingCard.top - bounds.top, bottom: closingCard.bottom - bounds.top };
       }
-      const featured = "#work .project-featured";
+      const board = workBoard.getBoundingClientRect();
+      const [, middleTile, rightTile, sideTile] = projectCards.map((card) => card.getBoundingClientRect());
+      const center = checkpoints[workIndex];
+      const entryLane = mobile ? center.x : (middleTile.right + rightTile.left) / 2 - bounds.left;
+      const entryExitY = mobile ? center.y - 27 : (middleTile.bottom + sideTile.top) / 2 - bounds.top;
       const lowerService = "#services .service-card:last-child";
-      const projectsClearance = mobile
-        ? clearance("#work .project-card:nth-of-type(2)", "#work .project-card:last-of-type")
-        : clearance(featured);
       const servicesClearance = clearance(mobile ? "#services .service-card:nth-of-type(2)" : lowerService, lowerService);
       routeLength = 0;
       segments = points.slice(1).map((end, index) => {
         const start = points[index];
         const previous = stages[index - 1];
-        const path = previous === "work" ? workPath(start, end, projectsClearance, bounds.width, mobile)
-          : previous === "services" ? pathAroundCard(start, end, servicesClearance, bounds.width, true)
-          : doodlePath(start, end, index, bounds.width, mobile);
+        const path = index === workIndex
+          ? pathThroughBoard(start, end, entryLane, board.top - bounds.top - 14, entryExitY, mobile ? 0 : 12)
+          : previous === "work"
+            ? pathThroughBoard(start, end, center.x, center.y + 20, board.bottom - bounds.top + 15, 25)
+            : previous === "services"
+              ? pathAroundCard(start, end, servicesClearance, bounds.width, true)
+              : doodlePath(start, end, index, bounds.width, mobile);
         const group = inks[index];
         const paths = Array.from(group.querySelectorAll<SVGPathElement>("path"));
         paths.forEach((node) => node.setAttribute("d", path));

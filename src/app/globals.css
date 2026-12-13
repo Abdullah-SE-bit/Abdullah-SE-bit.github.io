@@ -222,22 +222,6 @@ html[data-journey]:has([data-portfolio]):not(:has(#contact[data-arrival])) .site
   padding: 4px 11px;
   background: #251632ef;
 }
-.work-section { padding-top: 39px; }
-.work-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
-.project-card {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  padding: 15px;
-  gap: 23px;
-  border: 1px solid var(--border);
-  border-radius: 18px;
-  background: linear-gradient(135deg, var(--surface), var(--surface-dark) 66%);
-  transition: border-color .2s var(--ease);
-}
-.project-card:hover, .project-card:focus-within { border-color: var(--project-accent, var(--link)); }
-.project-featured { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: center; }
-.project-media { border-radius: 14px; overflow: hidden; }
 .project-visual {
   --diagram-accent: var(--peach);
   --diagram-surface: #381e31;
@@ -257,7 +241,6 @@ html[data-journey]:has([data-portfolio]):not(:has(#contact[data-arrival])) .site
     radial-gradient(ellipse at 61% 59%, var(--diagram-light), transparent 74%);
   background-size: 27px 27px, 27px 27px, auto;
 }
-.project-card:not(.project-featured) .project-visual { min-height: 230px; }
 .map-visual {
   position: absolute;
   inset: 0;
@@ -344,8 +327,6 @@ html[data-journey]:has([data-portfolio]):not(:has(#contact[data-arrival])) .site
 .portal-connectors i { display: block; height: 13px; width: 1px; background: var(--diagram-accent); }
 .portal-connectors i:nth-child(2) { height: 39px; }
 .portal-system { padding: 9px 24px; }
-.project-copy { display: flex; flex: 1; flex-direction: column; align-items: start; padding: 3px 9px 10px; }
-.project-featured .project-copy { padding: 14px 15px 14px 4px; }
 .project-area { color: var(--project-accent, var(--link)); font-size: .82rem; font-weight: 600; letter-spacing: .014em; }
 :is([data-project-motion="bogo"], [data-project-theme="bogo"]) { --project-accent: var(--peach); }
 :is([data-project-motion="ocean-route-navigation"], [data-project-theme="ocean-route-navigation"]) { --project-accent: var(--violet); }
@@ -354,10 +335,6 @@ html[data-journey]:has([data-portfolio]):not(:has(#contact[data-arrival])) .site
 :is([data-project-motion="sabaq-ai"], [data-project-theme="sabaq-ai"]) { --project-accent: var(--mint); }
 :is([data-project-motion="idea-validator"], [data-project-theme="idea-validator"]) { --project-accent: var(--violet); }
 :is([data-project-motion="cat-connect"], [data-project-theme="cat-connect"]) { --project-accent: var(--peach); }
-.project-copy h3 { margin-top: 7px; }
-.project-featured h3 { font-size: clamp(2.1rem, 4vw, 3.55rem); }
-.project-copy h3 a:hover { color: var(--project-accent, var(--link)); }
-.project-copy > p:not(.project-area) { margin-top: 10px; color: var(--muted); max-width: 53ch; }
 .chips { display: flex; flex-wrap: wrap; gap: 7px; list-style: none; }
 .chips li {
   border: 1px solid #795989;
@@ -368,8 +345,6 @@ html[data-journey]:has([data-portfolio]):not(:has(#contact[data-arrival])) .site
   font-size: .78rem;
   font-weight: 500;
 }
-.project-copy .chips { margin-block: 16px 18px; }
-.project-actions { display: flex; gap: 9px; margin-top: auto; }
 
 .about-panel {
   display: grid;
@@ -649,13 +624,6 @@ html[data-journey]:has([data-portfolio]):not(:has(#contact[data-arrival])) .site
   .section-title { margin-bottom: 17px; }
   .section-title h2 { max-width: 100%; }
   .section-link { font-size: .87rem; }
-  .work-grid { gap: 12px; }
-  .project-card { gap: 15px; padding: 11px; border-radius: 14px; }
-  .project-featured { display: flex; }
-  .project-featured .project-copy, .project-copy { padding: 3px 3px 5px; }
-  .project-visual, .project-card:not(.project-featured) .project-visual { min-height: 180px; }
-  .project-featured .project-visual { min-height: 215px; }
-  .project-copy .chips { margin-block: 12px; }
   .about-panel { grid-template-columns: 1fr; gap: 20px; }
   .about-panel .aspiration { margin-top: 0; }
   .about-lead { margin-top: 13px; }
@@ -677,12 +645,10 @@ html[data-journey]:has([data-portfolio]):not(:has(#contact[data-arrival])) .site
 }
 
 @media (max-width: 530px) {
-  .work-grid, .experience-grid, .services-grid, .form-row { grid-template-columns: 1fr; }
+  .experience-grid, .services-grid, .form-row { grid-template-columns: 1fr; }
   .services-grid { margin-top: 17px; }
   .about-panel h2 { font-size: clamp(1.95rem, 8.1vw, 2.55rem); }
   .skills-grid { gap: 12px 9px; }
-  .project-copy h3 { font-size: 1.65rem; }
-  .project-featured .project-copy h3 { font-size: 2.35rem; }
 }
 
 @media (max-width: 355px) {

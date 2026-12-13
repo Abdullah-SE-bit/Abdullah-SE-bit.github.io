@@ -204,9 +204,6 @@ html[data-journey="active"]:has([data-stage="hero"]:not([data-arrival])) .site-h
   animation: stage-piece .64s calc(var(--card-delay, .18s) + .27s + var(--project-delay, 0s)) var(--ease) both;
 }
 .project-copy > :nth-child(2) { --project-delay: .08s; }
-.project-copy > :nth-child(3) { --project-delay: .15s; }
-.project-copy > :nth-child(4) { --project-delay: .23s; }
-.project-copy > :nth-child(5) { --project-delay: .31s; }
 [data-journey] [data-project-arrival="animated"][data-project-motion="bogo"] .project-media { animation: bogo-shutter .88s .35s var(--ease) both; }
 [data-journey] [data-project-arrival="animated"][data-project-motion="ocean-route-navigation"] .project-media {
   animation: ocean-sweep 1.07s .25s var(--ease) both;

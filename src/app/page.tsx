@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import {
-  ArrowDown, ArrowRight, ArrowUpRight, Code2, Download, Github, GraduationCap, MapPin, Terminal,
+  ArrowDown, ArrowUpRight, Code2, Download, GraduationCap, MapPin, Terminal,
 } from "lucide-react";
 import { ContactForm } from "@/components/contact-form";
 import { ContactLinks } from "@/components/contact-links";
@@ -61,29 +61,17 @@ export default function Home() {
             <div className="work-grid">
               <div className="trace-gap work-gap"><TracePoint id="work" /></div>
               {projects.map((project) => (
-                <article key={project.slug} className={project.slug === "bogo" ? "project-card glass-card project-featured" : "project-card glass-card"}
-                  data-project-motion={project.slug}>
-                  <div className="project-media">
-                    <ProjectVisual slug={project.slug} label={project.diagramLabel} />
-                  </div>
-                  <div className="project-copy">
-                    <p className="project-area">{project.area}</p>
-                    <h3><Link href={"/work/" + project.slug}>{project.name}</Link></h3>
-                    <p>{project.summary}</p>
-                    <ul className="chips" aria-label="Technologies">
-                      {project.stack.map((technology) => <li key={technology}>{technology}</li>)}
-                    </ul>
-                    <div className="project-actions">
-                      <Link className="button button-secondary" href={"/work/" + project.slug}>
-                        View case study <ArrowRight size={16} aria-hidden="true" />
-                      </Link>
-                      {project.repo && (
-                        <a className="icon-link" href={project.repo} aria-label={project.name + " source code on GitHub"}>
-                          <Github size={18} aria-hidden="true" />
-                        </a>
-                      )}
+                <article key={project.slug} className="project-card glass-card" data-project-motion={project.slug}>
+                  <Link className="project-tile-link" href={"/work/" + project.slug} prefetch={false}
+                    aria-labelledby={"tile-" + project.slug}>
+                    <div className="project-media" aria-hidden="true">
+                      <ProjectVisual slug={project.slug} label={project.diagramLabel} />
                     </div>
-                  </div>
+                    <div className="project-copy">
+                      <h3 id={"tile-" + project.slug}>{project.name}</h3>
+                      <ArrowUpRight size={16} aria-hidden="true" />
+                    </div>
+                  </Link>
                 </article>
               ))}
             </div>

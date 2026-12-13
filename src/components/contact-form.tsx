@@ -10,10 +10,10 @@ type Draft = typeof emptyDraft;
 type Field = "name" | "email" | "topic" | "message";
 type Errors = Partial<Record<Field, string[]>>;
 
-export function ContactForm() {
+export function ContactForm({ emailOnly = false }: { emailOnly?: boolean }) {
   const [draft, setDraft] = useState<Draft>(emptyDraft);
   const [errors, setErrors] = useState<Errors>({});
-  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error" | "draft">("idle");
   const [notice, setNotice] = useState("");
   const form = useRef<HTMLFormElement>(null);
   const requestId = useRef("");
@@ -55,8 +55,14 @@ export function ContactForm() {
       return;
     }
 
-    sending.current = true;
     setErrors({});
+    if (emailOnly) {
+      setStatus("draft");
+      window.location.href = emailDraft;
+      return;
+    }
+
+    sending.current = true;
     setNotice("");
     setStatus("sending");
     try {
@@ -135,12 +141,15 @@ export function ContactForm() {
             onChange={(event) => update("website", event.target.value)} />
         </div>
         <button type="submit" className="button button-primary form-submit" disabled={status === "sending"}>
-          {status === "sending" ? "Sending…" : "Send message"} <Send size={16} aria-hidden="true" />
+          {emailOnly ? "Open email draft" : status === "sending" ? "Sending…" : "Send message"} <Send size={16} aria-hidden="true" />
         </button>
         <div className="form-status" aria-live="polite">
           {status === "sent" && <p className="field-success"><Check size={17} aria-hidden="true" /> Message sent. Thanks for reaching out.</p>}
           {status === "error" && <p className="field-error">{notice}</p>}
-          {status === "error" && <a href={emailDraft}>Open email draft <ArrowUpRight size={15} aria-hidden="true" /></a>}
+          {status === "draft" && <p>Send the prepared message from your email app.</p>}
+          {(status === "draft" || status === "error") && (
+            <a href={emailDraft}>{status === "draft" ? "Open the draft again" : "Open email draft"} <ArrowUpRight size={15} aria-hidden="true" /></a>
+          )}
         </div>
       </form>
     </div>

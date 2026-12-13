@@ -161,7 +161,7 @@ export default function Home() {
               <a className="contact-email text-link" href={"mailto:" + profile.email}>{profile.email} <ArrowUpRight size={17} aria-hidden="true" /></a>
               <ContactLinks />
             </div>
-            <ContactForm />
+            <ContactForm emailOnly={process.env.PAGES_STATIC_EXPORT === "1"} />
           </RevealSection>
         </div>
       </main>

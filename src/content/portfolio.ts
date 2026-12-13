@@ -1,3 +1,5 @@
+import type { SkillIconName } from "@/components/skill-icon";
+
 export const profile = {
   name: "Muhammad Abdullah Adnan",
   university: "FAST-NUCES Islamabad",
@@ -27,11 +29,55 @@ export const education = {
   ],
 };
 
-export const skills = [
-  { label: "Languages", items: ["Java", "Python", "C", "C++", "C#", "JavaScript", "HTML & CSS"] },
-  { label: "Frameworks", items: ["Flask", "JavaFX", "SFML", ".NET"] },
-  { label: "Databases", items: ["SQL Server", "SQLite", "MySQL"] },
-  { label: "Tools", items: ["Git", "GitHub", "IntelliJ IDEA", "VS Code", "Visual Studio"] },
+type SkillItem = { name: string; icons: SkillIconName[]; research?: boolean };
+
+export const skills: { label: string; items: SkillItem[] }[] = [
+  { label: "Languages", items: [
+    { name: "Python", icons: ["python"] },
+    { name: "JavaScript", icons: ["javascript"] },
+    { name: "TypeScript", icons: ["typescript"] },
+    { name: "HTML & CSS", icons: ["html", "css"] },
+    { name: "Java", icons: ["java"] },
+    { name: "C", icons: ["c"] },
+    { name: "C++", icons: ["cpp"] },
+    { name: "C#", icons: ["csharp"] },
+  ] },
+  { label: "Frameworks", items: [
+    { name: "Django", icons: ["django"] },
+    { name: "Next.js", icons: ["next"] },
+    { name: "React", icons: ["react"] },
+    { name: "LangChain", icons: ["langchain"] },
+    { name: "LangGraph", icons: ["langgraph"] },
+    { name: "RAG", icons: ["rag"] },
+    { name: "HF Transformers", icons: ["transformers"], research: true },
+    { name: "LoRA / QLoRA", icons: ["adapters"], research: true },
+    { name: "Flask", icons: ["flask"] },
+    { name: "JavaFX", icons: ["javafx"] },
+    { name: "SFML", icons: ["sfml"] },
+    { name: ".NET", icons: ["dotnet"] },
+  ] },
+  { label: "Databases", items: [
+    { name: "Supabase", icons: ["supabase"] },
+    { name: "PostgreSQL", icons: ["postgres"] },
+    { name: "SQL Server", icons: ["sqlserver"] },
+    { name: "SQLite", icons: ["sqlite"] },
+    { name: "MySQL", icons: ["mysql"] },
+  ] },
+  { label: "Tools", items: [
+    { name: "Codex", icons: ["codex"] },
+    { name: "Claude", icons: ["claude"] },
+    { name: "Docker", icons: ["docker"] },
+    { name: "Kubernetes", icons: ["kubernetes"] },
+    { name: "Jenkins", icons: ["jenkins"] },
+    { name: "Llama", icons: ["llama"], research: true },
+    { name: "HF PEFT", icons: ["huggingface"], research: true },
+    { name: "HF TRL", icons: ["huggingface"], research: true },
+    { name: "bitsandbytes", icons: ["quantization"], research: true },
+    { name: "Git", icons: ["git"] },
+    { name: "GitHub", icons: ["github"] },
+    { name: "IntelliJ IDEA", icons: ["intellij"] },
+    { name: "VS Code", icons: ["vscode"] },
+  ] },
 ];
 
 export const opportunities = [

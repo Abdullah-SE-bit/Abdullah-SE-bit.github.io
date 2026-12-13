@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowRight, ArrowUpRight, Github } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Github, Play } from "lucide-react";
 import { ProjectVisual } from "@/components/project-visual";
 import { SiteFooter } from "@/components/site-footer";
 import { projects } from "@/content/portfolio";
@@ -42,11 +42,16 @@ export default async function CaseStudy({ params }: Props) {
           <p className="project-area">{project.area}</p>
           <h1>{project.name}</h1>
           <p>{project.summary}</p>
-          {(project.repo || project.dates || project.teammates) && (
+          {(project.repo || project.demo || project.dates || project.teammates) && (
             <div className="case-actions">
               {project.repo && (
                 <a className="button button-primary" href={project.repo}>
                   <Github size={18} aria-hidden="true" /> View source code <ArrowUpRight size={16} aria-hidden="true" />
+                </a>
+              )}
+              {project.demo && (
+                <a className="button button-secondary" href={project.demo}>
+                  <Play size={17} aria-hidden="true" /> Watch demo <ArrowUpRight size={16} aria-hidden="true" />
                 </a>
               )}
               {project.dates && <span className="timeline-date">{project.dates}</span>}
@@ -62,7 +67,7 @@ export default async function CaseStudy({ params }: Props) {
           </aside>
           <div className="case-prose">
             <section><h2>The problem</h2><p>{project.context}</p></section>
-            <section><h2>{project.designCase ? "Designed workflows" : "What I built"}</h2><ul>{project.contribution.map((entry) => <li key={entry}>{entry}</li>)}</ul></section>
+            <section><h2>{project.contributionHeading ?? (project.designCase ? "Designed workflows" : "What I built")}</h2><ul>{project.contribution.map((entry) => <li key={entry}>{entry}</li>)}</ul></section>
             <section><h2>Engineering decision</h2><p>{project.decision}</p></section>
             <section><h2>{project.designCase ? "Design outcome" : "Result"}</h2><p>{project.result}</p></section>
           </div>

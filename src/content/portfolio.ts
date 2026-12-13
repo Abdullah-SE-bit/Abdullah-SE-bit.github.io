@@ -99,7 +99,7 @@ export const opportunities = [
 ];
 
 export type ProjectSlug =
-  | "fleetpulse-ai" | "sabaq-ai" | "idea-validator" | "cat-connect"
+  | "reprolab" | "fleetpulse-ai" | "sabaq-ai" | "idea-validator" | "cat-connect"
   | "bogo" | "flake";
 
 type Project = {
@@ -110,8 +110,10 @@ type Project = {
   summary: string;
   stack: string[];
   repo?: string;
+  demo?: string;
   teammates?: string[];
   designCase?: boolean;
+  contributionHeading?: string;
   screenshots?: { src: string; alt: string; caption: string }[];
   diagramLabel: string;
   context: string;
@@ -121,6 +123,26 @@ type Project = {
 };
 
 export const projects: Project[] = [
+  {
+    slug: "reprolab",
+    name: "ReproLab",
+    area: "Reproducible scientific computing",
+    dates: "Kiroween 2026 · Resurrection",
+    summary: "Runs legacy research software locally and records the inputs, outputs, and settings needed to reproduce each analysis.",
+    stack: ["Node.js", "JavaScript", "Docker", "OpenBUGS", "RAG"],
+    repo: "https://github.com/Artfever/ReproLab",
+    demo: "https://youtu.be/qqIIOOYmX3k",
+    diagramLabel: "ReproLab workflow showing inputs entering a local Docker runner, which produces logs, output files with SHA-256 checksums, and a run manifest.",
+    context: "Research can be hard to reproduce when old engines depend on retired Python stacks or 32-bit libraries. ReproLab helps researchers rerun analyses on their own machines with the software that originally produced the results.",
+    contributionHeading: "How it works",
+    contribution: [
+      "Runs nine legacy engines in resource-limited, offline Docker containers. OpenBUGS accepts model and data files, while the other engines offer built-in examples.",
+      "Records the original engine log, file sizes and SHA-256 checksums, run settings, engine version, and container image identity in downloadable artifacts.",
+      "Offers an optional assistant that explains documentation and logs with citations to retrieved passages. Scientific interpretation stays with the researcher.",
+    ],
+    decision: "Run the original binaries behind a common local interface and save enough information to audit or repeat each run. The results page reports execution state separately from comparisons against reference outputs.",
+    result: "For the OpenBUGS Coin example, the recorded posterior mean was 0.66862 versus a known value of 0.6667, within the preset tolerance of 0.01. ReproLab was submitted to the Kiroween 2026 Resurrection category.",
+  },
   {
     slug: "fleetpulse-ai",
     name: "FleetPulse AI",

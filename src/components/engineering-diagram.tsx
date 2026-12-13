@@ -4,6 +4,21 @@ import type { ProjectSlug } from "@/content/portfolio";
 const telemetry = "M44 96l24-8 17 14 19-22 21 12 26 2 18 24 23-11 20 19 25-9 20 8 23 25 22-10 21 13";
 
 const diagrams: Partial<Record<ProjectSlug, ReactNode>> = {
+  reprolab: (
+    <>
+      <path className="diagram-line diagram-ink" pathLength="1" d="M140 109h48m-8-6 8 6-8 6m132-6h48m-8-6 8 6-8 6" />
+      <rect className="diagram-node" x="26" y="66" width="114" height="86" rx="10" />
+      <rect className="diagram-node" x="188" y="66" width="124" height="86" rx="10" />
+      <rect className="diagram-node" x="360" y="66" width="114" height="86" rx="10" />
+      <path className="diagram-line" d="M73 87h20v26H73zM78 94h10m-10 6h10m-10 6h7M232 94l18-10 18 10v20l-18 10-18-10zm0 0 18 10 18-10m-18 10v20M403 89h28v22h-28zM410 100l5 5 9-10" />
+      <text className="diagram-label" x="83" y="137">Inputs</text>
+      <text className="diagram-label" x="250" y="140">Local runner</text>
+      <text className="diagram-label" x="417" y="137">Run bundle</text>
+      <path className="diagram-axis" d="M250 152v23m167-23v23" />
+      <text className="diagram-note" x="250" y="195">Docker · 9 engines</text>
+      <text className="diagram-note" x="417" y="195">Logs · SHA-256</text>
+    </>
+  ),
   "fleetpulse-ai": (
     <>
       <path className="diagram-axis" d="M44 68v97h284M44 119h284" />

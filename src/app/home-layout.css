@@ -32,14 +32,20 @@
 .contact-section .trace-point-top { left: 50%; top: 14px; }
 
 .work-section {
-  --tile-gap: clamp(15px, 2vw, 28px);
-  --tile-size: min(clamp(144px, calc((100svh - var(--header-height) - 132px) / 3.25), 218px), calc((100vw - 137px) / 3.31));
-  --orbit-rise: calc(var(--tile-size) + var(--tile-gap));
-  --orbit-radius: calc(var(--orbit-rise) * 1.1547);
-  --board-width: calc(var(--tile-size) + 2 * var(--orbit-radius));
-  --preview-width: min(var(--board-width), clamp(340px, calc(2.1 * var(--tile-size)), 450px));
-  --preview-height: clamp(308px, 43svh, 360px);
+  --work-gutter: 100px;
+  --work-overhead: 130px;
+  --tile-gap: clamp(13px, 1.4vw, 22px);
   padding-top: clamp(20px, 3vh, 32px);
+}
+.work-frame {
+  --tile-size: min(208px,
+    calc((100vw - var(--work-gutter) - var(--orbit-width) * var(--tile-gap)) / (1 + var(--orbit-width))),
+    max(67px, calc((100svh - var(--header-height) - var(--work-overhead) - var(--orbit-height) * var(--tile-gap)) / (1 + var(--orbit-height)))));
+  --orbit-step: calc(var(--tile-size) + var(--tile-gap));
+  --board-width: calc(var(--tile-size) + var(--orbit-step) * var(--orbit-width));
+  --board-height: calc(var(--tile-size) + var(--orbit-step) * var(--orbit-height));
+  --preview-width: min(var(--board-width), clamp(370px, calc(2.1 * var(--tile-size)), 450px));
+  --preview-height: min(var(--board-height), clamp(308px, 43svh, 360px));
 }
 .work-section .section-title {
   width: var(--board-width);
@@ -49,15 +55,9 @@
   position: relative;
   isolation: isolate;
   width: var(--board-width);
-  height: calc(var(--tile-size) + 2 * var(--orbit-rise));
+  height: var(--board-height);
   margin-inline: auto;
 }
-.project-card:nth-of-type(1) { --card-x: calc(-.5 * var(--orbit-radius)); --card-y: calc(-1 * var(--orbit-rise)); }
-.project-card:nth-of-type(2) { --card-x: calc(.5 * var(--orbit-radius)); --card-y: calc(-1 * var(--orbit-rise)); --expand-x: 100%; }
-.project-card:nth-of-type(3) { --card-x: calc(-1 * var(--orbit-radius)); --card-y: 0px; --expand-y: 50%; }
-.project-card:nth-of-type(4) { --card-x: var(--orbit-radius); --card-y: 0px; --expand-x: 100%; --expand-y: 50%; }
-.project-card:nth-of-type(5) { --card-x: calc(-.5 * var(--orbit-radius)); --card-y: var(--orbit-rise); --expand-y: 100%; }
-.project-card:nth-of-type(6) { --card-x: calc(.5 * var(--orbit-radius)); --card-y: var(--orbit-rise); --expand-x: 100%; --expand-y: 100%; }
 .work-grid .work-gap {
   position: absolute;
   top: 50%;
@@ -89,11 +89,9 @@
   box-shadow: 0 0 11px var(--peach);
 }
 .project-card {
-  --expand-x: 0%;
-  --expand-y: 0%;
   position: absolute;
-  top: calc(50% + var(--card-y));
-  left: calc(50% + var(--card-x));
+  top: calc(50% + var(--card-y) * var(--orbit-step));
+  left: calc(50% + var(--card-x) * var(--orbit-step));
   translate: -50% -50%;
   width: var(--tile-size);
   aspect-ratio: 1;
@@ -120,7 +118,7 @@
 .project-card[data-project-active] .project-panel {
   width: var(--preview-width);
   height: var(--preview-height);
-  grid-template-rows: minmax(64px, 35%) minmax(0, 1fr);
+  grid-template-rows: minmax(64px, 30%) minmax(0, 1fr);
   border-color: var(--project-accent);
   box-shadow: 0 18px 66px #100617a6, 0 0 24px color-mix(in srgb, var(--project-accent) 26%, transparent);
 }
@@ -349,27 +347,24 @@
   .split-cards > *, .split-cards > article:last-child, .split-cards > .trace-gap { grid-area: auto; }
   .split-cards > .trace-gap { min-height: 78px; }
   .work-section {
-    --tile-gap: clamp(10px, 3vw, 19px);
-    --tile-size: min(152px, calc((100vw - 49px - 2 * var(--tile-gap)) / 3));
-    --orbit-radius: calc(var(--tile-size) + var(--tile-gap));
-    --orbit-rise: calc(var(--orbit-radius) * 1.1547);
+    --tile-gap: clamp(8px, 2.4vw, 13px);
+    --work-gutter: 49px;
+    --work-overhead: 94px;
+  }
+  .work-frame {
     --preview-width: min(var(--board-width), 400px);
   }
   .work-section .section-title { align-items: center; gap: 8px 9px; }
   .work-section h2 { font-size: clamp(1.66rem, 6vw, 2.25rem); }
-  .project-card:nth-of-type(1) { --card-x: 0px; --expand-x: 50%; }
-  .project-card:nth-of-type(2) { --card-x: calc(-1 * var(--orbit-radius)); --card-y: calc(-.5 * var(--orbit-rise)); --expand-x: 0%; }
-  .project-card:nth-of-type(3) { --card-x: var(--orbit-radius); --card-y: calc(-.5 * var(--orbit-rise)); --expand-x: 100%; --expand-y: 0%; }
-  .project-card:nth-of-type(4) { --card-x: calc(-1 * var(--orbit-radius)); --card-y: calc(.5 * var(--orbit-rise)); --expand-x: 0%; --expand-y: 100%; }
-  .project-card:nth-of-type(5) { --card-x: var(--orbit-radius); --card-y: calc(.5 * var(--orbit-rise)); --expand-x: 100%; }
-  .project-card:nth-of-type(6) { --card-x: 0px; --expand-x: 50%; }
   .work-gap::before { width: 14px; }
   .work-gap::after { width: 5px; }
   .project-panel { grid-template-rows: minmax(0, 1fr) clamp(32px, 10vw, 48px); }
   .project-copy { padding-right: 16px; }
-  .project-copy h3 { font-size: clamp(.67rem, 2.85vw, 1rem); }
+  .project-copy h3 { font-size: clamp(.62rem, 2.52vw, .93rem); }
   .project-card:not([data-project-active]) .project-tile-link { padding: 0 5px 9px 0; }
   .project-card:not([data-project-active]) .project-tile-link svg { width: 12px; height: 12px; }
+  .project-card:not([data-project-active]) .portal-roles span { font-size: 0; }
+  .project-card:not([data-project-active]) .portal-roles svg { display: block; width: 9px; height: 9px; }
   .skill-position[data-slot="0"] { left: 10%; top: 10%; }
   .skill-position[data-slot="1"] { left: 90%; top: 10%; }
   .skill-position[data-slot="2"] { left: 90%; top: 90%; }
@@ -381,6 +376,11 @@
   .services-grid > article:nth-of-type(2) { grid-area: 3 / 1; }
   .services-grid > article:nth-of-type(3) { grid-area: 4 / 1; margin-top: 20px; width: 100%; }
   .trace-core { stroke-width: 2.65; }
+}
+
+@media (max-width: 360px) {
+  .project-card:not([data-project-active]) .project-copy { padding-inline: 4px; text-align: center; }
+  .project-card:not([data-project-active]) .project-tile-link svg { display: none; }
 }
 
 html[data-motion="off"] :is(.skill-satellite, .project-details, .project-actions) { animation: none; }

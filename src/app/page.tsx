@@ -54,11 +54,12 @@ export default function Home() {
           </section>
 
           <RevealSection id="work" className="work-section" inlinePoint>
-            <div className="section-title" data-stage-piece>
-              <h2 id="work-title">Selected work</h2>
-              <a className="text-link section-link" href={profile.github}>GitHub <ArrowUpRight size={16} aria-hidden="true" /></a>
-            </div>
-            <ProjectBoard />
+            <ProjectBoard>
+              <div className="section-title" data-stage-piece>
+                <h2 id="work-title">Selected work</h2>
+                <a className="text-link section-link" href={profile.github}>GitHub <ArrowUpRight size={16} aria-hidden="true" /></a>
+              </div>
+            </ProjectBoard>
           </RevealSection>
 
           <RevealSection id="about" inlinePoint>

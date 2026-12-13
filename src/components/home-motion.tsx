@@ -256,12 +256,16 @@ export function HomeMotion() {
           top: openingCard.top - bounds.top, bottom: closingCard.bottom - bounds.top };
       }
       const board = workBoard.getBoundingClientRect();
-      const [topTile, , upperRight, lowerLeft, , bottomTile] = projectCards.map((card) => card.getBoundingClientRect());
       const center = checkpoints[workIndex];
-      const entryLane = mobile ? (topTile.right + upperRight.left) / 2 - bounds.left : center.x;
-      const entryExitY = mobile ? topTile.bottom - bounds.top + 12 : center.y - 27;
-      const exitLane = mobile ? (lowerLeft.right + bottomTile.left) / 2 - bounds.left : center.x;
-      const exitEntryY = mobile ? bottomTile.top - bounds.top - 12 : center.y + 20;
+      const centerX = center.x + bounds.left;
+      const centerY = center.y + bounds.top;
+      const tiles = projectCards.map((card) => card.getBoundingClientRect());
+      const exitBlock = tiles.find((tile) => tile.top > centerY && tile.left <= centerX && tile.right >= centerX);
+      const leftEdge = exitBlock && Math.max(board.left - 20, ...tiles
+        .filter((tile) => tile.bottom > centerY && tile.right <= exitBlock.left)
+        .map((tile) => tile.right));
+      const exitLane = exitBlock && leftEdge !== undefined ? (leftEdge + exitBlock.left) / 2 - bounds.left : center.x;
+      const exitEntryY = exitBlock ? exitBlock.top - bounds.top - 12 : center.y + 20;
       const lowerService = "#services .service-card:last-child";
       const servicesClearance = clearance(mobile ? "#services .service-card:nth-of-type(2)" : lowerService, lowerService);
       routeLength = 0;
@@ -269,7 +273,7 @@ export function HomeMotion() {
         const start = points[index];
         const previous = stages[index - 1];
         const path = index === workIndex
-          ? pathThroughBoard(start, end, entryLane, board.top - bounds.top - 14, entryExitY, mobile ? 12 : 0)
+          ? pathThroughBoard(start, end, center.x, board.top - bounds.top - 14, center.y - 27, 0)
           : previous === "work"
             ? pathThroughBoard(start, end, exitLane, exitEntryY, board.bottom - bounds.top + 15, 25)
             : previous === "services"

@@ -1,10 +1,11 @@
 import {
-  Activity, BookOpen, BusFront, Database, GraduationCap, LayoutDashboard, ListChecks, UsersRound,
+  Activity, BookOpen, Box, BusFront, Database, GraduationCap, LayoutDashboard, ListChecks, UsersRound,
 } from "lucide-react";
 import type { ProjectSlug } from "@/content/portfolio";
 import { EngineeringDiagram } from "./engineering-diagram";
 
 const captions = {
+  reprolab: { icon: Box, title: "Reproduction workflow" },
   "fleetpulse-ai": { icon: Activity, title: "Telemetry pipeline" },
   "sabaq-ai": { icon: BookOpen, title: "Tutoring workflow" },
   "idea-validator": { icon: ListChecks, title: "Decision workflow" },

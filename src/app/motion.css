@@ -180,7 +180,7 @@ html[data-journey="active"]:has([data-stage="hero"]:not([data-arrival])) .site-h
 }
 [data-project-motion="bogo"] { --card-entry: enter-bogo; }
 [data-project-motion="flake"] { --card-entry: enter-flake; --card-delay: .26s; }
-:is([data-project-motion="fleetpulse-ai"], [data-project-motion="idea-validator"]) { --card-entry: enter-left; --card-delay: .12s; }
+:is([data-project-motion="reprolab"], [data-project-motion="fleetpulse-ai"], [data-project-motion="idea-validator"]) { --card-entry: enter-left; --card-delay: .12s; }
 :is([data-project-motion="sabaq-ai"], [data-project-motion="cat-connect"]) { --card-entry: enter-flake; --card-delay: .26s; }
 [data-journey] [data-project-arrival="animated"] .diagram-ink {
   stroke-dasharray: 1;

@@ -277,6 +277,7 @@ html[data-journey]:has([data-portfolio]):not(:has(#contact[data-arrival])) .site
 .visual-sabaq-ai { --diagram-accent: var(--mint); --diagram-surface: #193033; --diagram-light: #2d574d; }
 .visual-idea-validator { --diagram-accent: var(--violet); --diagram-surface: #2d2140; --diagram-light: #54356a; }
 .visual-cat-connect { --diagram-accent: var(--peach); --diagram-surface: #382338; --diagram-light: #69424c; }
+.visual-reprolab { --diagram-accent: var(--violet); --diagram-surface: #2b2042; --diagram-light: #483878; }
 .engineering-diagram {
   display: block;
   width: min(100%, 650px);
@@ -329,6 +330,7 @@ html[data-journey]:has([data-portfolio]):not(:has(#contact[data-arrival])) .site
 :is([data-project-motion="sabaq-ai"], [data-project-theme="sabaq-ai"]) { --project-accent: var(--mint); }
 :is([data-project-motion="idea-validator"], [data-project-theme="idea-validator"]) { --project-accent: var(--violet); }
 :is([data-project-motion="cat-connect"], [data-project-theme="cat-connect"]) { --project-accent: var(--peach); }
+:is([data-project-motion="reprolab"], [data-project-theme="reprolab"]) { --project-accent: var(--violet); }
 .chips { display: flex; flex-wrap: wrap; gap: 7px; list-style: none; }
 .chips li {
   border: 1px solid #795989;

@@ -2,7 +2,7 @@
 
 .glass-card, .contact-section .form-card {
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid var(--accent-outline);
   backdrop-filter: blur(13px);
   box-shadow: inset 0 1px #ffffff0c, 0 14px 44px #0005;
 }
@@ -108,11 +108,11 @@
   height: auto;
   min-height: 100%;
   grid-template-rows: clamp(80px, 14svh, 122px) auto;
-  border-color: #737373;
+  border-color: var(--accent);
   box-shadow: 0 18px 66px #0009;
 }
 .project-card:focus-within .project-panel { outline: 2px solid var(--accent); outline-offset: 3px; }
-.project-tile-link { color: var(--line); }
+.project-tile-link { color: var(--accent); }
 .project-card:not([data-project-active]) .project-tile-link {
   position: absolute;
   inset: 0;
@@ -219,7 +219,7 @@
 .education-heading h2 {
   width: max-content;
   padding-bottom: 9px;
-  border-bottom: 2px solid var(--line);
+  border-bottom: 2px solid var(--accent);
   font-size: .95rem;
   letter-spacing: .12em;
   text-transform: uppercase;
@@ -248,8 +248,16 @@
   padding: clamp(18px, 2.55vw, 33px);
   border-radius: 17px;
 }
+.education-heading h2, .education-degree, .education-card h3 { color: var(--accent); }
 .education-card h3 { line-height: 1.13; }
-.education-card p { margin-block-start: 10px; color: var(--muted); }
+.education-topics { margin-top: 13px; }
+.education-topics li {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  background: var(--surface-dark);
+  border-color: var(--border);
+  color: var(--text);
+}
 .education-year { grid-column: 3; padding-top: .63rem; color: var(--text); font-weight: 700; font-variant-numeric: tabular-nums; }
 .education-entry:nth-child(even) { --stage-x: -22px; }
 .education-entry:nth-child(even) .education-card { grid-column: 3; }
@@ -267,7 +275,6 @@
 }
 
 .skills-orbit {
-  --skill-color: var(--muted);
   --node-size: clamp(47px, 12.5vw, 104px);
   --focus-size: clamp(49px, 14vw, 82px);
   --satellite-size: clamp(43px, 14vw, 70px);
@@ -283,8 +290,8 @@
   position: absolute;
   inset: 9%;
   border-radius: 50%;
-  border: 1px dashed #b8b8b870;
-  outline: 1px solid #b8b8b839;
+  border: 1px dashed var(--accent-outline);
+  outline: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
   outline-offset: -13px;
   background: radial-gradient(circle, #b8b8b828, transparent 65%);
   pointer-events: none;
@@ -316,10 +323,10 @@
   font-size: clamp(.55rem, 1.42vw, .89rem);
   font-weight: 650;
 }
-.skill-node svg, .skill-focus svg { color: var(--skill-color); }
+.skill-node svg, .skill-focus svg, .skill-icons { color: var(--accent); }
 .skill-node:hover, .skill-node[aria-expanded="true"] {
   border-color: var(--accent);
-  box-shadow: 0 0 25px color-mix(in srgb, var(--skill-color) 32%, transparent);
+  box-shadow: 0 0 25px color-mix(in srgb, var(--accent) 24%, transparent);
 }
 .skill-expansion, .skill-satellites { position: absolute; inset: 0; pointer-events: none; }
 .skill-expansion[hidden] { display: none; }
@@ -329,8 +336,8 @@
   translate: -50% -50%;
   width: var(--focus-size);
   height: var(--focus-size);
-  border-color: var(--skill-color);
-  box-shadow: 0 0 22px color-mix(in srgb, var(--skill-color) 24%, transparent);
+  border-color: var(--accent);
+  box-shadow: 0 0 22px color-mix(in srgb, var(--accent) 24%, transparent);
 }
 .skills-orbit[data-expanded="true"] .skill-position:not([data-expanded="true"]) { opacity: .63; }
 .skill-satellites { list-style: none; }
@@ -356,14 +363,13 @@
   text-wrap: balance;
   overflow-wrap: anywhere;
   border-radius: 50%;
-  border-color: color-mix(in srgb, var(--skill-color) 62%, var(--canvas));
   color: var(--text);
   animation: skill-satellite-out .44s calc(var(--orbit-index) * 38ms) var(--ease) both;
 }
 .skill-satellite[data-outer] { --orbit-radius: var(--outer-orbit); }
 .skill-satellite[data-research] { border-style: dashed; }
 .skill-satellite [data-long-name] { font-size: clamp(.45rem, 1.85vw, .65rem); }
-.skill-icons { display: inline-flex; justify-content: center; align-items: center; gap: 3px; color: var(--skill-color); }
+.skill-icons { display: inline-flex; justify-content: center; align-items: center; gap: 3px; }
 .skill-icons svg { width: clamp(11px, 3.8vw, 21px); height: clamp(11px, 3.8vw, 21px); }
 [data-journey] #skills[data-arrival="animated"] .skills-orbit::before { animation: skill-core-in .7s .12s var(--ease) both; }
 [data-journey] #skills[data-arrival="animated"] .skill-node { animation: skill-node-in .76s var(--skill-delay, .27s) var(--ease) both; }

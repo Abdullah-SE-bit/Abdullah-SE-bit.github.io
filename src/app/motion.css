@@ -27,7 +27,7 @@
 }
 .intro-orbit i:nth-child(2) { inset: 20%; border-style: dashed; }
 .intro-orbit i:nth-child(3) { inset: 31%; border-color: #ffebe074; }
-.intro-mark { filter: drop-shadow(0 0 7px #ffebe096) drop-shadow(0 0 26px #ffebe052); }
+.intro-mark { filter: drop-shadow(0 0 7px #ff9c5996) drop-shadow(0 0 26px #ff6b0078); }
 [data-intro="playing"] .intro-orbit { animation: intro-orbit 2.14s var(--ease) both; }
 [data-intro="playing"] .intro-mark { animation: intro-mark .76s .78s var(--ease) both; }
 [data-intro="playing"] [data-intro-stroke] { animation: brand-ignition .91s var(--ease) both; }
@@ -196,8 +196,8 @@ html[data-journey="active"]:has([data-stage="hero"]:not([data-arrival])) .site-h
   content: "";
   inset: -1px;
   border-radius: inherit;
-  border: 1px solid var(--line);
-  background: linear-gradient(115deg, transparent 22%, color-mix(in srgb, var(--line) 17%, transparent) 48%, transparent 68%);
+  border: 1px solid var(--accent-outline);
+  background: linear-gradient(115deg, transparent 22%, color-mix(in srgb, var(--accent) 17%, transparent) 48%, transparent 68%);
   background-size: 250% 100%;
   animation: project-rim 1.16s var(--card-delay, .18s) var(--ease) both;
   pointer-events: none;
@@ -279,7 +279,7 @@ html[data-journey="active"]:has([data-stage="hero"]:not([data-arrival])) .site-h
 [data-journey] [data-project-arrival="animated"] .portal-system { animation: portal-assemble .65s 1.22s var(--ease) both; }
 @keyframes portal-assemble {
   from { opacity: 0; transform: perspective(420px) translateY(21px) rotateX(19deg) scale(.86); box-shadow: 0 0 0 transparent; }
-  62% { opacity: 1; box-shadow: 0 0 22px #bcbcbc48; }
+  62% { opacity: 1; box-shadow: 0 0 22px color-mix(in srgb, var(--diagram-accent) 28%, transparent); }
   to { opacity: 1; transform: none; box-shadow: 0 0 0 transparent; }
 }
 @keyframes connector-draw {

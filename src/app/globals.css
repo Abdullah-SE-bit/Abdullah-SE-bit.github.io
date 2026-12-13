@@ -7,6 +7,7 @@
   --muted: #b8b8b8;
   --accent: #ff6b00;
   --accent-hover: #cc5200;
+  --accent-outline: color-mix(in srgb, var(--accent) 64%, var(--surface));
   --peach: #ffebe0;
   --line: #a5a5a5;
   --control: #595959;
@@ -222,9 +223,9 @@ html[data-journey]:has([data-portfolio]):not(:has(#contact[data-arrival])) .site
   background: var(--surface);
 }
 .project-visual {
-  --diagram-accent: #bcbcbc;
+  --diagram-accent: var(--accent);
   --diagram-surface: #181818;
-  --diagram-light: #363636;
+  --diagram-light: color-mix(in srgb, var(--diagram-accent) 16%, var(--diagram-surface));
   position: relative;
   display: grid;
   place-items: center;
@@ -424,7 +425,7 @@ html[data-journey]:has([data-portfolio]):not(:has(#contact[data-arrival])) .site
 .trace-left { left: -17px; }
 .trace-right { right: -17px; }
 .page-trace {
-  --trace-color: var(--line);
+  --trace-color: var(--accent);
   position: absolute;
   z-index: 0;
   inset: 0;
@@ -443,11 +444,11 @@ html[data-journey]:has([data-portfolio]):not(:has(#contact[data-arrival])) .site
 .trace-tail { stroke: var(--trace-color); }
 .tail-0 { stroke-width: 15; opacity: .18; }
 .tail-1 { stroke-width: 7; opacity: .33; }
-.tail-2 { stroke: color-mix(in srgb, var(--trace-color) 60%, var(--text)); stroke-width: 2.8; }
+.tail-2 { stroke: color-mix(in srgb, var(--trace-color) 75%, var(--peach)); stroke-width: 2.8; }
 [data-trace-head] { visibility: hidden; }
 .trace-head-halo { fill: var(--trace-color); opacity: .47; filter: blur(3px); animation: trace-breathe 1.35s ease-in-out infinite alternate; }
 .trace-head-glow { fill: var(--trace-color); opacity: .74; }
-.trace-head-core { fill: var(--text); }
+.trace-head-core { fill: var(--peach); }
 @keyframes trace-breathe { from { opacity: .24; } to { opacity: .64; } }
 [data-impact] > * { opacity: 0; transform-origin: 0 0; }
 [data-impact][data-hit] .trace-checkpoint { fill: var(--trace-color); opacity: .85; }
@@ -502,7 +503,7 @@ html[data-journey]:has([data-portfolio]):not(:has(#contact[data-arrival])) .site
 }
 [data-intro-stroke], [data-intro-edge] { stroke-dasharray: 1; stroke-dashoffset: 1; }
 [data-intro-letters] { clip-path: inset(100% 0 0 0); transform: translateY(7px); }
-.intro-edge { width: 100%; height: auto; position: absolute; inset: calc(100% + 7px) 0 auto; color: var(--line); }
+.intro-edge { width: 100%; height: auto; position: absolute; inset: calc(100% + 7px) 0 auto; color: var(--accent); }
 .intro-skip {
   position: absolute;
   right: clamp(21px, 5vw, 68px);

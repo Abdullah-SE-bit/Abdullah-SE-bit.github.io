@@ -14,9 +14,9 @@ export function socialImage(title: string, subtitle: string) {
     }}>
       <div style={{ display: "flex", paddingBottom: 30, borderBottom: "1px solid #3f3f3f" }}>
         <svg width="54" height="47" viewBox={markViewBox}>
-          <path d={markFace} fill="#b5b5b5" fillRule="evenodd" />
+          <path d={markFace} fill="#ff6b00" fillRule="evenodd" />
           <path d={markFacets} fill="#ffebe0" />
-          <path d={markCut} fill="#777" />
+          <path d={markCut} fill="#cc5200" />
         </svg>
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>

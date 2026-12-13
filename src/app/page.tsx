@@ -95,7 +95,9 @@ export default function Home() {
                   <time className="education-year" dateTime={String(year)}>{year}</time>
                   <article className="education-card glass-card">
                     <h3>{title}</h3>
-                    {topics.map((topic) => <p key={topic}>{topic}</p>)}
+                    <ul className="chips education-topics">
+                      {topics.map((topic) => <li key={topic}>{topic}</li>)}
+                    </ul>
                   </article>
                 </li>
               ))}

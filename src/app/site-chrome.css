@@ -41,11 +41,11 @@
 .brand-link .brand-mark {
   width: 33px;
   height: 31px;
-  filter: drop-shadow(0 0 5px #ffebe052);
+  filter: drop-shadow(0 0 5px #ff6b0078);
   transition: filter .25s var(--ease);
 }
 .brand-link:is(:hover, :focus-visible) .brand-mark {
-  filter: drop-shadow(0 0 3px #ffebe090) drop-shadow(0 0 11px #ffebe052);
+  filter: drop-shadow(0 0 3px #ff9c5990) drop-shadow(0 0 11px #ff6b0078);
 }
 .header-wordmark {
   font: 750 clamp(.78rem, 1.32vw, 1.17rem)/1 var(--display);
@@ -186,7 +186,7 @@
   font-size: .9rem;
 }
 .footer-identity, .footer-jump { display: inline-flex; align-items: center; gap: 9px; }
-.footer-identity .brand-mark { width: 24px; filter: drop-shadow(0 0 5px #ffebe052); }
+.footer-identity .brand-mark { width: 24px; filter: drop-shadow(0 0 5px #ff6b0078); }
 .footer-jump { justify-self: end; min-height: 44px; white-space: nowrap; }
 .site-footer .contact-links { margin: 0; gap: 6px; }
 .site-footer .contact-link { color: var(--text); }

@@ -23,27 +23,27 @@ export const education = {
     {
       year: 2024,
       title: "Fundamentals",
-      topics: ["Object-Oriented Programming (OOP), Programming Fundamentals, and Software Engineering Principles."],
+      topics: ["Programming Fundamentals", "Object-Oriented Programming (OOP)", "Software Engineering Principles"],
     },
     {
       year: 2025,
       title: "Data & Architecture",
-      topics: ["Data Structures & Algorithms (DSA), Database Systems, Software Design, and Requirements Engineering."],
+      topics: ["Data Structures & Algorithms (DSA)", "Database Systems", "Software Design", "Requirements Engineering"],
     },
     {
       year: 2026,
       title: "Advanced Systems & Operations",
       topics: [
-        "Artificial Intelligence and Software Quality Assurance (QA).",
-        "DevOps and RAGOps, including containerization with Docker and container orchestration with Kubernetes.",
+        "Artificial Intelligence", "Software Quality Assurance (QA)", "DevOps", "RAGOps", "Docker", "Kubernetes",
       ],
     },
     {
       year: 2027,
       title: "Applied AI & Multi-Agent Systems",
       topics: [
-        "FleetPulse AI covered time-series feature engineering, remaining useful life prediction, model benchmarking, SHAP explainability, and genetic-algorithm scheduling.",
-        "The Go/No-Go Idea Validator covered multi-agent workflows, retrieval-augmented generation (RAG), evidence-backed scoring, and rule-based verdicts with sensitivity analysis.",
+        "Multi-Agent Workflows", "Retrieval-Augmented Generation (RAG)", "Time-Series Feature Engineering",
+        "Remaining Useful Life (RUL)", "Model Benchmarking", "SHAP Explainability", "Genetic Algorithm Scheduling",
+        "Evidence-Based Scoring", "Rule-Based Decisions", "Sensitivity Analysis",
       ],
     },
   ],

@@ -45,7 +45,6 @@
   --board-width: calc(var(--tile-size) + var(--orbit-step) * var(--orbit-width));
   --board-height: calc(var(--tile-size) + var(--orbit-step) * var(--orbit-height));
   --preview-width: min(var(--board-width), clamp(370px, calc(2.1 * var(--tile-size)), 450px));
-  --preview-height: min(var(--board-height), clamp(308px, 43svh, 360px));
 }
 .work-section .section-title {
   width: var(--board-width);
@@ -110,15 +109,17 @@
   width: 100%;
   height: 100%;
   display: grid;
-  grid-template-rows: minmax(0, 1fr) clamp(40px, 6.8vh, 65px);
+  grid-template-rows: minmax(0, 1fr) clamp(22px, calc(var(--tile-size) * .3), 52px);
   border-radius: clamp(12px, 1.5vw, 20px);
-  overflow: hidden;
+  overflow: clip;
+  interpolate-size: allow-keywords;
   transition: width .36s var(--ease), height .36s var(--ease), border-color .24s var(--ease), box-shadow .24s var(--ease);
 }
 .project-card[data-project-active] .project-panel {
   width: var(--preview-width);
-  height: var(--preview-height);
-  grid-template-rows: minmax(64px, 30%) minmax(0, 1fr);
+  height: auto;
+  min-height: 100%;
+  grid-template-rows: clamp(80px, 14svh, 122px) auto;
   border-color: var(--project-accent);
   box-shadow: 0 18px 66px #100617a6, 0 0 24px color-mix(in srgb, var(--project-accent) 26%, transparent);
 }
@@ -127,50 +128,69 @@
 .project-card:not([data-project-active]) .project-tile-link {
   position: absolute;
   inset: 0;
-  display: flex;
-  justify-content: end;
-  align-items: end;
-  padding: 0 10px 14px 0;
+}
+.project-card:not([data-project-active]) .project-tile-link svg {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: clamp(10px, calc(var(--tile-size) * .09), 15px);
+  height: auto;
 }
 .project-media { position: relative; min-height: 0; }
 .project-card .project-visual {
   position: absolute;
   inset: 0;
   min-height: 0;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   border: 0;
   border-radius: 0;
 }
 .project-card .visual-caption { display: none; }
-.project-card .engineering-diagram { max-height: 100%; }
+.project-card .engineering-diagram { max-width: 100%; max-height: 100%; }
 .project-card .portal-diagram { width: 89%; margin-top: 0; }
 .project-card:not([data-project-active]) .portal-roles { gap: 3px; }
-.project-card:not([data-project-active]) :is(.portal-roles span, .portal-system) { padding: 3px; font-size: .5rem; }
 .project-card:not([data-project-active]) .portal-diagram svg { display: none; }
+.project-card:not([data-project-active]) .portal-roles span { gap: 0; padding: 2px 0; font-size: 0; }
+.project-card:not([data-project-active]) .portal-roles svg { display: block; width: 9px; height: 9px; }
+.project-card:not([data-project-active]) .portal-system {
+  display: flex;
+  width: max-content;
+  margin-inline: auto;
+  padding: 2px 3px;
+  font-size: .5rem;
+  line-height: 1;
+}
 .project-card .portal-connectors { height: 19px; }
+.project-card:not([data-project-active]) .portal-connectors { height: 10px; }
 .project-card .portal-connectors::after { inset: 6px 0 auto; }
 .project-card .portal-connectors i { height: 6px; }
-.project-card .portal-connectors i:nth-child(2) { height: 19px; }
+.project-card .portal-connectors i:nth-child(2) { height: 100%; }
 .project-copy {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-items: center;
   gap: 5px;
   border-top: 1px solid color-mix(in srgb, var(--project-accent) 26%, transparent);
-  padding-inline: clamp(7px, 1.3vw, 17px) 26px;
+  padding-inline: 4px;
   background: linear-gradient(110deg, var(--surface), var(--surface-dark));
 }
-.project-copy h3 { font-size: clamp(.87rem, 1.48vw, 1.24rem); line-height: 1.08; text-wrap: balance; }
+.project-copy h3 { line-height: 1.08; }
+.project-card:not([data-project-active]) h3 {
+  font-size: min(1.24rem, calc((var(--tile-size) - 8px) / 7));
+  text-align: center;
+  white-space: nowrap;
+}
+.project-card:not([data-project-active]) .project-actions { display: contents; }
 .project-summary { color: var(--muted); font-size: .87rem; line-height: 1.42; }
 .project-card[data-project-active] .project-copy {
   align-content: start;
   padding: 13px 16px 15px;
-  overflow: auto;
-  overscroll-behavior: contain;
 }
-.project-card[data-project-active] h3 { font-size: clamp(1.24rem, 2vw, 1.65rem); }
+.project-card[data-project-active] h3 { font-size: clamp(1.24rem, 2vw, 1.65rem); text-wrap: balance; }
 .project-card[data-project-active] :is(.project-details, .project-actions) { animation: project-details-in .28s .09s var(--ease) both; }
 .project-details .chips { margin-top: 9px; gap: 4px; }
 .project-details .chips li { font-size: .71rem; padding-block: 2px; }
-.project-card[data-project-active] .project-actions { display: flex; align-items: center; gap: 8px; margin-top: 5px; }
+.project-card[data-project-active] .project-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 5px; }
 .project-card[data-project-active] .project-tile-link {
   display: inline-flex;
   align-items: center;
@@ -358,13 +378,6 @@
   .work-section h2 { font-size: clamp(1.66rem, 6vw, 2.25rem); }
   .work-gap::before { width: 14px; }
   .work-gap::after { width: 5px; }
-  .project-panel { grid-template-rows: minmax(0, 1fr) clamp(32px, 10vw, 48px); }
-  .project-copy { padding-right: 16px; }
-  .project-copy h3 { font-size: clamp(.62rem, 2.52vw, .93rem); }
-  .project-card:not([data-project-active]) .project-tile-link { padding: 0 5px 9px 0; }
-  .project-card:not([data-project-active]) .project-tile-link svg { width: 12px; height: 12px; }
-  .project-card:not([data-project-active]) .portal-roles span { font-size: 0; }
-  .project-card:not([data-project-active]) .portal-roles svg { display: block; width: 9px; height: 9px; }
   .skill-position[data-slot="0"] { left: 10%; top: 10%; }
   .skill-position[data-slot="1"] { left: 90%; top: 10%; }
   .skill-position[data-slot="2"] { left: 90%; top: 90%; }
@@ -378,8 +391,7 @@
   .trace-core { stroke-width: 2.65; }
 }
 
-@media (max-width: 360px) {
-  .project-card:not([data-project-active]) .project-copy { padding-inline: 4px; text-align: center; }
+@media (max-width: 480px), (max-height: 560px) {
   .project-card:not([data-project-active]) .project-tile-link svg { display: none; }
 }
 

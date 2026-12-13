@@ -96,21 +96,34 @@ export const skills: { label: string; items: SkillItem[] }[] = [
   ] },
 ];
 
-export const opportunities = [
+export const opportunities: {
+  title: string;
+  description: string;
+  icon: "code" | "ai" | "commerce" | "automation";
+  project?: ProjectSlug;
+}[] = [
   {
-    title: "Backend development",
-    description: "Database-backed workflows, session authentication, and role-based access with Python, Flask, and SQL.",
-    project: "flake",
+    title: "Full-Stack Development",
+    description: "Mobile, web, and desktop applications, from responsive interfaces to APIs, databases, and role-based access.",
+    icon: "code",
+    project: "cat-connect",
   },
   {
-    title: "Desktop applications",
-    description: "Java interfaces with separate application and data layers for tools that need clear, structured workflows.",
-    project: "bogo",
+    title: "Applied AI & Multi-Agent Systems",
+    description: "RAG assistants that answer from your documents, plus multi-agent systems that divide complex tasks and support decisions with evidence.",
+    icon: "ai",
+    project: "sabaq-ai",
   },
   {
-    title: "Routing & simulation",
-    description: "Graph-based route discovery and simulation-backed scheduling for maintenance workflows.",
-    project: "fleetpulse-ai",
+    title: "Headless E-Commerce",
+    description: "Custom storefronts connected to a commerce platform for product catalogs, carts, checkout, and order management.",
+    icon: "commerce",
+  },
+  {
+    title: "Workflow Automation & AI Integration",
+    description: "Connect your tools with AI workflows for document intake, summaries, reporting, and notifications, with human approval where needed.",
+    icon: "automation",
+    project: "reprolab",
   },
 ];
 

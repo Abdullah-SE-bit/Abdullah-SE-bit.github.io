@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import {
-  ArrowDown, ArrowUpRight, Code2, Download, MapPin,
+  ArrowDown, ArrowUpRight, Bot, Code2, Download, MapPin, ShoppingCart, Workflow,
 } from "lucide-react";
 import { ContactForm } from "@/components/contact-form";
 import { ContactLinks } from "@/components/contact-links";
@@ -17,6 +17,8 @@ import { SkillsOrbit } from "@/components/skills-orbit";
 import { education, opportunities, profile } from "@/content/portfolio";
 import { siteUrl } from "@/lib/site";
 import portrait from "../../profile.png";
+
+const serviceIcons = { code: Code2, ai: Bot, commerce: ShoppingCart, automation: Workflow };
 
 export const metadata: Metadata = {
   alternates: siteUrl ? { canonical: "/" } : undefined,
@@ -108,17 +110,20 @@ export default function Home() {
             <h2 id="services-title" data-stage-piece>How I can help</h2>
             <div className="services-grid">
               <div className="trace-gap services-gap"><TracePoint id="services" /></div>
-              {opportunities.map((service) => (
-                <article className="service-card glass-card" key={service.title} data-stage-piece>
-                  <Code2 size={22} aria-hidden="true" />
-                  <h3>{service.title}</h3>
-                  <p>{service.description}</p>
-                  <div className="service-links">
-                    <EnquiryLink topic={service.title} />
-                    <Link className="text-link muted-link" href={"/work/" + service.project} aria-label={"Related work for " + service.title}>Related work</Link>
-                  </div>
-                </article>
-              ))}
+              {opportunities.map(({ title, description, icon, project }) => {
+                const Icon = serviceIcons[icon];
+                return (
+                  <article className="service-card glass-card" key={title} data-stage-piece>
+                    <Icon size={22} aria-hidden="true" />
+                    <h3>{title}</h3>
+                    <p>{description}</p>
+                    <div className="service-links">
+                      <EnquiryLink topic={title} />
+                      {project && <Link className="text-link muted-link" href={"/work/" + project} aria-label={"Related work for " + title}>Related work</Link>}
+                    </div>
+                  </article>
+                );
+              })}
             </div>
           </RevealSection>
 

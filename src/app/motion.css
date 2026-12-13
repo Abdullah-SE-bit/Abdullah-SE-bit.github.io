@@ -129,6 +129,7 @@ html[data-journey="active"]:has([data-stage="hero"]:not([data-arrival])) .site-h
 .stage-content [data-stage-piece]:nth-child(2) { --piece-delay: .13s; }
 .stage-content [data-stage-piece]:nth-child(3) { --piece-delay: .23s; }
 .stage-content [data-stage-piece]:nth-child(4) { --piece-delay: .33s; }
+.services-grid > .service-card:nth-of-type(4) { --piece-delay: .43s; }
 #about .aspiration { --piece-delay: .18s; }
 [data-journey] #contact[data-arrival="animated"] .form-card { animation: contact-frame .95s .36s var(--ease) both; }
 [data-journey] #contact[data-arrival="animated"] .contact-form > :is(.form-row, .form-field, .form-submit) {

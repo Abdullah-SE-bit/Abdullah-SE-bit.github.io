@@ -3,11 +3,11 @@
 import Link from "next/link";
 import { Search, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { education, profile, projects } from "@/content/portfolio";
+import { education, opportunities, profile, projects } from "@/content/portfolio";
 
 const entries = [
   { label: "Home", href: "/#top", type: "Section", terms: profile.name },
-  { label: "Services", href: "/#services", type: "Section", terms: "backend desktop routing project help" },
+  { label: "Services", href: "/#services", type: "Section", terms: `project help ${opportunities.map(({ title, description }) => `${title} ${description}`).join(" ")}` },
   { label: "Our work", href: "/#work", type: "Section", terms: "projects case studies portfolio" },
   { label: "About", href: "/#about", type: "Section", terms: profile.summary },
   { label: "Skills & technologies", href: "/#skills", type: "Section", terms: "codes programming frameworks databases tools" },

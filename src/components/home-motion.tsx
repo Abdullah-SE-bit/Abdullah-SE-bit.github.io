@@ -320,8 +320,10 @@ export function HomeMotion() {
         .map((tile) => tile.right));
       const exitLane = exitBlock && leftEdge !== undefined ? (leftEdge + exitBlock.left) / 2 - bounds.left : center.x;
       const exitEntryY = exitBlock ? exitBlock.top - bounds.top - 12 : center.y + 20;
-      const lowerService = "#services .service-card:last-child";
-      const servicesClearance = clearance(mobile ? "#services .service-card:nth-of-type(2)" : lowerService, lowerService);
+      const servicesClearance = mobile
+        ? clearance("#services .service-card:nth-of-type(2)", "#services .service-card:last-child")
+        : undefined;
+      const servicesBottom = wrapper.querySelector(".services-grid")!.getBoundingClientRect().bottom - bounds.top;
       const educationBottom = arrivals[lastEducationStop].getBoundingClientRect().bottom - bounds.top;
       routeLength = 0;
       segments = points.slice(1).map((end, index) => {
@@ -336,7 +338,9 @@ export function HomeMotion() {
         } else if (previous === "work") {
           path = pathThroughBoard(start, end, exitLane, exitEntryY, board.bottom - bounds.top + 15, 25);
         } else if (previous === "services") {
-          path = pathAroundCard(start, end, servicesClearance, bounds.width, true);
+          path = servicesClearance
+            ? pathAroundCard(start, end, servicesClearance, bounds.width, true)
+            : pathThroughBoard(start, end, start.x, start.y + 18, servicesBottom + 12, 0);
         } else if (previous === "experience") {
           const exit = { x: start.x, y: educationBottom + 12 };
           path = doodlePath(exit, end, stageIndex, bounds.width, mobile, start);

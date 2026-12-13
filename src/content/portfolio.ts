@@ -40,11 +40,7 @@ export const education = {
     {
       year: 2027,
       title: "Applied AI & Multi-Agent Systems",
-      topics: [
-        "Multi-Agent Workflows", "Retrieval-Augmented Generation (RAG)", "Time-Series Feature Engineering",
-        "Remaining Useful Life (RUL)", "Model Benchmarking", "SHAP Explainability", "Genetic Algorithm Scheduling",
-        "Evidence-Based Scoring", "Rule-Based Decisions", "Sensitivity Analysis",
-      ],
+      topics: ["Machine Learning", "Applied AI", "Multi Agentic System", "Neural Networks"],
     },
   ],
 };

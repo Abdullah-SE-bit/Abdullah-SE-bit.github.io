@@ -250,7 +250,7 @@
   padding: clamp(18px, 2.55vw, 33px);
   border-radius: 17px;
 }
-.education-card h3 { line-height: 1.13; }
+.education-card h3 { color: #fff; line-height: 1.13; }
 .education-topics { margin-top: 13px; }
 .education-topics li {
   max-width: 100%;

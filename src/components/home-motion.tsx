@@ -1,0 +1,373 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { Activity, Pause } from "lucide-react";
+
+const reducedQuery = "(prefers-reduced-motion: reduce)";
+const motionKey = "portfolio-motion";
+const stages = ["hero", "work", "about", "skills", "experience", "services", "contact"];
+const workIndex = stages.indexOf("work");
+const tailLengths = [190, 112, 44];
+const sparkAngles = [0, 34, 82, 124, 170, 211, 252, 301, 334];
+const projectVisibleRatio = .38;
+type Point = { x: number; y: number };
+type CardBounds = { left: number; right: number; top: number; bottom: number };
+type Segment = { start: Point; end: Point; length: number; offset: number; group: SVGGElement; ink: SVGPathElement[]; tails: SVGPathElement[] };
+const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+
+function doodlePath(start: Point, end: Point, index: number, width: number, mobile: boolean) {
+  const rise = end.y - start.y;
+  const drift = end.x - start.x;
+  const swings = [1, -1, 1, -1, -1, 1, -1];
+  const stroke = swings[index] * (mobile ? Math.min(51, width * .121) : Math.min(130, width * .103));
+  const middleX = start.x + drift * .54 + stroke * .58;
+  const middleY = start.y + rise * .53;
+  const at = (x: number, y: number) => clamp(x, 13, width - 13).toFixed(1) + " " + y.toFixed(1);
+  return "M" + at(start.x, start.y)
+    + " C" + at(start.x + stroke * .17, start.y + rise * .16)
+    + " " + at(middleX + stroke * .44, start.y + rise * .24) + " " + at(middleX, middleY)
+    + " C" + at(middleX - stroke * .42, start.y + rise * .73)
+    + " " + at(end.x - stroke * .23, start.y + rise * .84) + " " + at(end.x, end.y);
+}
+
+function pathAroundCard(start: Point, end: Point, card: CardBounds, width: number, rightSide: boolean) {
+  const side = rightSide ? 1 : -1;
+  const edge = clamp((rightSide ? card.right : card.left) + side * 21, 12, width - 12);
+  const bendY = Math.max(start.y, card.top - 37);
+  const exitY = Math.min(end.y, card.bottom + 13);
+  const rounded = clamp(edge + side * 35, 10, width - 10);
+  const at = (x: number, y: number) => x.toFixed(1) + " " + y.toFixed(1);
+  return "M" + at(start.x, start.y)
+    + " C" + at(start.x + side * 19, start.y + (bendY - start.y) * .49)
+    + " " + at(start.x - side * 26, bendY - 9) + " " + at(start.x + side * 12, bendY)
+    + " C" + at(start.x + (edge - start.x) * .44, bendY + 19)
+    + " " + at(edge - side * 12, card.top - 45) + " " + at(edge, card.top + 13)
+    + " C" + at(rounded, card.top + (card.bottom - card.top) * .42)
+    + " " + at(rounded, card.bottom - 36) + " " + at(edge, exitY)
+    + " C" + at(edge - side * 27, exitY + (end.y - exitY) * .54)
+    + " " + at(end.x + side * 77, end.y - 56) + " " + at(end.x, end.y);
+}
+
+export function HomeMotion() {
+  const trace = useRef<SVGSVGElement>(null);
+  const [enabled, setEnabled] = useState(true);
+  const [systemReduced, setSystemReduced] = useState(false);
+  const reduced = !enabled || systemReduced;
+
+  useEffect(() => {
+    const media = matchMedia(reducedQuery);
+    const sync = () => setSystemReduced(media.matches);
+    sync();
+    let settingsFrame = 0;
+    try {
+      if (sessionStorage.getItem(motionKey) === "off") {
+        settingsFrame = requestAnimationFrame(() => setEnabled(false));
+      }
+    } catch {}
+    media.addEventListener("change", sync);
+    return () => {
+      media.removeEventListener("change", sync);
+      cancelAnimationFrame(settingsFrame);
+    };
+  }, []);
+
+  useEffect(() => {
+    const svg = trace.current;
+    const page = svg?.closest<HTMLElement>("[data-portfolio]");
+    if (!svg || !page) return;
+
+    const root = document.documentElement;
+    const trail = svg;
+    const wrapper = page;
+    const inks = Array.from(svg.querySelectorAll<SVGGElement>("[data-segment]"));
+    const impacts = Array.from(svg.querySelectorAll<SVGGElement>("[data-impact]"));
+    const head = svg.querySelector<SVGGElement>("[data-trace-head]")!;
+    const anchors = stages.map((id) => page.querySelector<HTMLElement>('[data-trace-point="' + id + '"]')!);
+    const chapters = stages.map((id) => page.querySelector<HTMLElement>('[data-stage="' + id + '"]')!);
+    const projectCards = Array.from(chapters[workIndex].querySelectorAll<HTMLElement>("[data-project-motion]"));
+    const visibleProjects = new Set<HTMLElement>();
+    const narrow = matchMedia("(max-width: 760px)");
+    let settingOff = false;
+    try { settingOff = sessionStorage.getItem(motionKey) === "off"; } catch {}
+    const staticMotion = reduced || settingOff || matchMedia(reducedQuery).matches;
+    if (staticMotion) delete root.dataset.journey;
+    const gated = !staticMotion && Boolean(root.dataset.journey);
+    root.dataset.motion = staticMotion ? "off" : "on";
+    if (!wrapper.dataset.sculptureStep) {
+      wrapper.dataset.sculptureStep = String(stages.indexOf(window.location.hash.slice(1)) + 1);
+    }
+    wrapper.dataset.journeyReady = "yes";
+    trail.dataset.ready = "no";
+    head.style.visibility = "hidden";
+
+    let segments: Segment[] = [];
+    let documentTop = 0;
+    let routeLength = 0;
+    let distance = 0;
+    let target = 0;
+    let previousTime = 0;
+    let holdUntil = 0;
+    let drawFrame = 0;
+    let measureFrame = 0;
+    let activationTimer = 0;
+    let live = false;
+    let disposed = false;
+
+    function canPlayImpact(index: number) {
+      const screenY = segments[index].end.y + documentTop - window.scrollY;
+      return gated && Boolean(root.dataset.journey) && screenY > 54 && screenY < window.innerHeight - 22;
+    }
+
+    function arrive(index: number) {
+      if (chapters[index].dataset.arrival) return;
+      const animated = canPlayImpact(index);
+      chapters[index].dataset.arrival = animated ? "animated" : "settled";
+      if (animated) impacts[index].dataset.hit = "yes";
+      if (index === workIndex) revealVisibleProjects();
+    }
+
+    function revealVisibleProjects() {
+      if (!chapters[workIndex].dataset.arrival) return;
+      for (const card of visibleProjects) {
+        card.dataset.projectArrival = "animated";
+        projectObserver?.unobserve(card);
+      }
+      visibleProjects.clear();
+    }
+
+    function paint() {
+      if (!segments.length) return;
+      let sculptureStep = 0;
+      let activeIndex = segments.length - 1;
+      segments.forEach((segment, index) => {
+        const local = clamp(distance - segment.offset, 0, segment.length);
+        const drawn = local > 0.05 ? "yes" : "no";
+        if (segment.group.dataset.drawn !== drawn) segment.group.dataset.drawn = drawn;
+        const offset = String(1 - local / segment.length);
+        if (segment.ink[0].getAttribute("stroke-dashoffset") !== offset) {
+          segment.ink.forEach((path) => path.setAttribute("stroke-dashoffset", offset));
+        }
+        if (distance >= segment.offset + segment.length - 0.01) {
+          arrive(index);
+          sculptureStep = index + 1;
+        }
+        if (distance >= segment.offset && distance < segment.offset + segment.length) activeIndex = index;
+        segment.tails.forEach((tail, tailIndex) => {
+          const start = clamp(distance - tailLengths[tailIndex] - segment.offset, 0, segment.length);
+          const visible = local - start;
+          if (visible > 0.4 && !staticMotion) {
+            tail.setAttribute("stroke-dasharray", visible.toFixed(1) + " " + (segment.length + 1).toFixed(1));
+            tail.setAttribute("stroke-dashoffset", (-start).toFixed(1));
+            tail.setAttribute("visibility", "visible");
+          } else if (tail.getAttribute("visibility") !== "hidden") {
+            tail.setAttribute("visibility", "hidden");
+          }
+        });
+      });
+      if (!staticMotion && wrapper.dataset.sculptureStep !== String(sculptureStep)) {
+        wrapper.dataset.sculptureStep = String(sculptureStep);
+      }
+      if (!staticMotion && distance > 0.1) {
+        const active = segments[activeIndex];
+        const stage = stages[activeIndex];
+        if (head.dataset.traceStage !== stage) head.dataset.traceStage = stage;
+        const point = active.ink[0].getPointAtLength(clamp(distance - active.offset, 0, active.length));
+        head.setAttribute("transform", "translate(" + point.x.toFixed(1) + " " + point.y.toFixed(1) + ")");
+        head.style.visibility = "visible";
+      }
+    }
+
+    function tick(time: number) {
+      drawFrame = 0;
+      const delta = previousTime ? clamp(time - previousTime, 8, 42) : 16;
+      previousTime = time;
+      if (time >= holdUntil || target < distance) {
+        const timeConstant = chapters[0].dataset.arrival ? 88 : 143;
+        const next = distance + (target - distance) * (1 - Math.exp(-delta / timeConstant));
+        const settled = Math.abs(target - next) < 0.8 ? target : next;
+        const checkpoint = segments.find((segment, index) => {
+          const arrival = segment.offset + segment.length;
+          return distance < arrival && settled >= arrival && !chapters[index].dataset.arrival && canPlayImpact(index);
+        });
+        if (checkpoint) {
+          distance = checkpoint.offset + checkpoint.length;
+          holdUntil = time + 240;
+        } else {
+          distance = settled;
+        }
+        paint();
+      }
+      if (distance !== target) drawFrame = requestAnimationFrame(tick);
+      else previousTime = 0;
+    }
+
+    function followScroll() {
+      if (!live || !segments.length) return;
+      if (staticMotion) {
+        distance = target = routeLength;
+        paint();
+        return;
+      }
+      const scroll = window.scrollY;
+      const readingY = scroll + window.innerHeight * 0.68 - documentTop;
+      const first = segments[0];
+      const segment = segments.find((item) => readingY <= item.end.y) ?? segments[segments.length - 1];
+      const progress = clamp((readingY - segment.start.y) / Math.max(1, segment.end.y - segment.start.y), 0, 1);
+      target = Math.max(first.length, segment.offset + segment.length * progress);
+      if (gated && scroll < 5 && !chapters[0].dataset.arrival) target = first.length;
+      if (Math.ceil(scroll + window.innerHeight) >= root.scrollHeight - 1) target = routeLength;
+      if (!drawFrame) drawFrame = requestAnimationFrame(tick);
+    }
+
+    function measure() {
+      measureFrame = 0;
+      if (disposed || !live) return;
+      const bounds = wrapper.getBoundingClientRect();
+      documentTop = bounds.top + window.scrollY;
+      const previousLength = routeLength;
+      const mobile = narrow.matches;
+      const checkpoints = anchors.map((anchor) => {
+        const rect = anchor.getBoundingClientRect();
+        return { x: rect.left - bounds.left + rect.width / 2, y: rect.top - bounds.top + rect.height / 2 };
+      });
+      const origin = { x: checkpoints[0].x - (mobile ? 39 : 62), y: Math.max(16, checkpoints[0].y - (mobile ? 106 : 184)) };
+      const points = [origin, ...checkpoints];
+      function clearance(first: string, last = first): CardBounds {
+        const openingCard = wrapper.querySelector(first)!.getBoundingClientRect();
+        const closingCard = wrapper.querySelector(last)!.getBoundingClientRect();
+        return { left: Math.min(openingCard.left, closingCard.left) - bounds.left,
+          right: Math.max(openingCard.right, closingCard.right) - bounds.left,
+          top: openingCard.top - bounds.top, bottom: closingCard.bottom - bounds.top };
+      }
+      const bogo = "[data-project-motion=bogo]";
+      const lowerService = "#services .service-card:last-child";
+      const projectsClearance = clearance(mobile ? "[data-project-motion=flake]" : bogo, bogo);
+      const servicesClearance = clearance(mobile ? "#services .service-card:nth-of-type(2)" : lowerService, lowerService);
+      routeLength = 0;
+      segments = points.slice(1).map((end, index) => {
+        const start = points[index];
+        const previous = stages[index - 1];
+        const path = previous === "work" ? pathAroundCard(start, end, projectsClearance, bounds.width, false)
+          : previous === "services" ? pathAroundCard(start, end, servicesClearance, bounds.width, true)
+          : doodlePath(start, end, index, bounds.width, mobile);
+        const group = inks[index];
+        const paths = Array.from(group.querySelectorAll<SVGPathElement>("path"));
+        paths.forEach((node) => node.setAttribute("d", path));
+        impacts[index].setAttribute("transform", "translate(" + end.x.toFixed(1) + " " + end.y.toFixed(1) + ")");
+        const length = Math.max(1, paths[0].getTotalLength());
+        const result = { start, end, length, offset: routeLength, group,
+          ink: paths.slice(0, -tailLengths.length), tails: paths.slice(-tailLengths.length) };
+        routeLength += length;
+        return result;
+      });
+      if (previousLength) distance = clamp(distance / previousLength, 0, 1) * routeLength;
+      followScroll();
+      if (!previousLength && !gated && !staticMotion) {
+        distance = target;
+        paint();
+      }
+    }
+
+    function scheduleMeasure() {
+      if (live && !measureFrame && !disposed) measureFrame = requestAnimationFrame(measure);
+    }
+
+    function activate() {
+      if (live || disposed) return;
+      live = true;
+      trail.dataset.ready = "yes";
+      measure();
+    }
+
+    function syncOpening() {
+      window.clearTimeout(activationTimer);
+      if (!gated || root.dataset.journey === "instant" || !root.dataset.journey) activate();
+      else if (root.dataset.journey === "active" && !live) activationTimer = window.setTimeout(activate, 285);
+    }
+
+    const projectObserver = gated && typeof IntersectionObserver !== "undefined" ? new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        const card = entry.target as HTMLElement;
+        if (card.dataset.projectArrival) continue;
+        if (entry.intersectionRatio >= projectVisibleRatio) visibleProjects.add(card);
+        else visibleProjects.delete(card);
+      }
+      revealVisibleProjects();
+    }, { threshold: projectVisibleRatio }) : undefined;
+    for (const card of projectCards) {
+      if (projectObserver && !card.dataset.projectArrival) projectObserver.observe(card);
+      else if (!card.dataset.projectArrival) card.dataset.projectArrival = "settled";
+    }
+    const opening = new MutationObserver(syncOpening);
+    opening.observe(root, { attributes: true, attributeFilter: ["data-journey"] });
+    const resize = new ResizeObserver(scheduleMeasure);
+    resize.observe(wrapper);
+    chapters.forEach((chapter) => resize.observe(chapter));
+    window.addEventListener("resize", scheduleMeasure);
+    window.addEventListener("scroll", followScroll, { passive: true });
+    void document.fonts.ready.then(scheduleMeasure);
+    syncOpening();
+
+    return () => {
+      disposed = true;
+      opening.disconnect();
+      resize.disconnect();
+      projectObserver?.disconnect();
+      window.removeEventListener("resize", scheduleMeasure);
+      window.removeEventListener("scroll", followScroll);
+      window.clearTimeout(activationTimer);
+      cancelAnimationFrame(drawFrame);
+      cancelAnimationFrame(measureFrame);
+      queueMicrotask(() => {
+        if (!wrapper.isConnected && !document.querySelector("[data-portfolio]")) {
+          delete root.dataset.journey;
+          delete root.dataset.motion;
+        }
+      });
+    };
+  }, [reduced]);
+
+  function toggle() {
+    const next = !enabled;
+    setEnabled(next);
+    try { sessionStorage.setItem(motionKey, next ? "on" : "off"); } catch {}
+  }
+
+  return (
+    <>
+      <svg ref={trace} className="page-trace" aria-hidden="true" fill="none">
+        {stages.map((id) => (
+          <g key={id} data-segment={id}>
+            <path className="trace-halo" data-trace-ink pathLength="1" strokeDasharray="1 1" strokeDashoffset="1" />
+            <path className="trace-glow" data-trace-ink pathLength="1" strokeDasharray="1 1" strokeDashoffset="1" />
+            <path className="trace-core" data-trace-ink pathLength="1" strokeDasharray="1 1" strokeDashoffset="1" />
+            {tailLengths.map((length, index) => <path key={length} className={"trace-tail tail-" + index} visibility="hidden" />)}
+          </g>
+        ))}
+        {stages.map((id) => (
+          <g key={id} data-impact={id}>
+            <circle r="4" className="trace-checkpoint" />
+            <circle r="13" className="impact-wash" />
+            <circle r="10" className="impact-ring" />
+            <circle r="12" className="impact-echo" />
+            <g className="impact-sparks">
+              {sparkAngles.map((angle, index) => (
+                <path key={angle} d={index % 2 ? "M10 0H22" : "M12 0H28"} transform={"rotate(" + angle + ")"} />
+              ))}
+            </g>
+          </g>
+        ))}
+        <g data-trace-head>
+          <circle r="10" className="trace-head-halo" />
+          <circle r="5" className="trace-head-glow" />
+          <circle r="2.6" className="trace-head-core" />
+        </g>
+      </svg>
+      <button className="motion-toggle" type="button" aria-label="Decorative motion" aria-pressed={!reduced}
+        disabled={systemReduced} onClick={toggle} title={systemReduced ? "Motion reduced by your system preference" : "Toggle decorative motion"}>
+        {reduced ? <Pause size={14} aria-hidden="true" /> : <Activity size={14} aria-hidden="true" />}
+        <span>Motion {reduced ? "off" : "on"}</span>
+      </button>
+    </>
+  );
+}

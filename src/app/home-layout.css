@@ -67,26 +67,6 @@
   pointer-events: none;
 }
 .work-grid .work-gap .trace-point { top: 0; left: 0; translate: -50% -50%; }
-.work-gap::before, .work-gap::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  translate: -50% -50%;
-  border-radius: 50%;
-}
-.work-gap::before {
-  width: clamp(30px, 5vw, 64px);
-  aspect-ratio: 1;
-  border: 1px solid #ffc4885c;
-  background: radial-gradient(circle, #ffc4883d, transparent 69%);
-}
-.work-gap::after {
-  width: 7px;
-  aspect-ratio: 1;
-  background: var(--peach);
-  box-shadow: 0 0 11px var(--peach);
-}
 .project-card {
   position: absolute;
   top: calc(50% + var(--card-y) * var(--orbit-step));
@@ -258,9 +238,6 @@
   width: 34px;
   height: 34px;
   translate: -50% -50%;
-  border-radius: 50%;
-  border: 1px solid #dffa7d9d;
-  box-shadow: 0 0 27px #d9fa7a53;
   pointer-events: none;
 }
 .skill-position { position: absolute; transform: translate(-50%, -50%); }
@@ -331,7 +308,6 @@
 .skill-satellite [data-long-name] { font-size: clamp(.45rem, 1.85vw, .65rem); }
 .skill-icons { display: inline-flex; justify-content: center; align-items: center; gap: 3px; color: var(--skill-color, var(--link)); }
 .skill-icons svg { width: clamp(11px, 3.8vw, 21px); height: clamp(11px, 3.8vw, 21px); }
-[data-journey] #skills[data-arrival="animated"] .skills-core,
 [data-journey] #skills[data-arrival="animated"] .skills-orbit::before { animation: skill-core-in .7s .12s var(--ease) both; }
 [data-journey] #skills[data-arrival="animated"] .skill-node { animation: skill-node-in .76s var(--skill-delay, .27s) var(--ease) both; }
 .skills-orbit [data-slot="1"] { --skill-delay: .37s; --skill-color: var(--violet); }
@@ -358,6 +334,8 @@
 .tail-0 { stroke-width: 23; }
 .tail-1 { stroke-width: 11; }
 .tail-2 { stroke-width: 4.7; }
+[data-impact][data-hit] .trace-marker-ring { r: 17px; stroke: var(--trace-color); opacity: .38; }
+[data-impact="work"][data-hit] .trace-marker-ring { r: clamp(15px, 2.5vw, 32px); }
 
 @media (max-width: 760px) {
   .hero { grid-template-columns: minmax(0, 1fr); }
@@ -376,8 +354,7 @@
   }
   .work-section .section-title { align-items: center; gap: 8px 9px; }
   .work-section h2 { font-size: clamp(1.66rem, 6vw, 2.25rem); }
-  .work-gap::before { width: 14px; }
-  .work-gap::after { width: 5px; }
+  [data-impact="work"][data-hit] .trace-marker-ring { r: 7px; }
   .skill-position[data-slot="0"] { left: 10%; top: 10%; }
   .skill-position[data-slot="1"] { left: 90%; top: 10%; }
   .skill-position[data-slot="2"] { left: 90%; top: 90%; }

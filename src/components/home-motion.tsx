@@ -12,8 +12,20 @@ const sparkAngles = [0, 34, 82, 124, 170, 211, 252, 301, 334];
 const projectVisibleRatio = .38;
 type Point = { x: number; y: number };
 type CardBounds = { left: number; right: number; top: number; bottom: number };
-type Segment = { start: Point; end: Point; length: number; offset: number; group: SVGGElement; ink: SVGPathElement[]; tails: SVGPathElement[] };
+type Impact = { y: number; distance: number };
+type Segment = { start: Point; end: Point; length: number; offset: number; impact: Impact; group: SVGGElement; ink: SVGPathElement[]; tails: SVGPathElement[] };
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+
+function distanceAtY(path: SVGPathElement, length: number, y: number) {
+  let low = 0;
+  let high = length;
+  while (high - low > .05) {
+    const middle = (low + high) / 2;
+    if (path.getPointAtLength(middle).y < y) low = middle;
+    else high = middle;
+  }
+  return (low + high) / 2;
+}
 
 function doodlePath(start: Point, end: Point, index: number, width: number, mobile: boolean) {
   const rise = end.y - start.y;
@@ -130,7 +142,7 @@ export function HomeMotion() {
     let disposed = false;
 
     function canPlayImpact(index: number) {
-      const screenY = segments[index].end.y + documentTop - window.scrollY;
+      const screenY = segments[index].impact.y + documentTop - window.scrollY;
       return gated && Boolean(root.dataset.journey) && screenY > 54 && screenY < window.innerHeight - 22;
     }
 
@@ -163,7 +175,7 @@ export function HomeMotion() {
         if (segment.ink[0].getAttribute("stroke-dashoffset") !== offset) {
           segment.ink.forEach((path) => path.setAttribute("stroke-dashoffset", offset));
         }
-        if (distance >= segment.offset + segment.length - 0.01) {
+        if (distance >= segment.impact.distance - 0.01) {
           arrive(index);
           sculptureStep = index + 1;
         }
@@ -202,11 +214,11 @@ export function HomeMotion() {
         const next = distance + (target - distance) * (1 - Math.exp(-delta / timeConstant));
         const settled = Math.abs(target - next) < 0.8 ? target : next;
         const checkpoint = segments.find((segment, index) => {
-          const arrival = segment.offset + segment.length;
+          const arrival = segment.impact.distance;
           return distance < arrival && settled >= arrival && !chapters[index].dataset.arrival && canPlayImpact(index);
         });
         if (checkpoint) {
-          distance = checkpoint.offset + checkpoint.length;
+          distance = checkpoint.impact.distance;
           holdUntil = time + 240;
         } else {
           distance = settled;
@@ -256,6 +268,19 @@ export function HomeMotion() {
           top: openingCard.top - bounds.top, bottom: closingCard.bottom - bounds.top };
       }
       const board = workBoard.getBoundingClientRect();
+      const skillsOrbit = wrapper.querySelector<HTMLElement>(".skills-orbit")!.getBoundingClientRect();
+      const gapImpactY = (stage: string, desktopOffset: number) => {
+        const gap = anchors[stages.indexOf(stage)].parentElement!.getBoundingClientRect();
+        return gap.top - bounds.top + (mobile ? gap.height * .25 : desktopOffset);
+      };
+      // Use the nearby layout edges to place impacts on the existing curves.
+      const impactY: Partial<Record<string, number>> = {
+        work: board.top - bounds.top - (mobile ? 16 : 27),
+        about: gapImpactY("about", 16),
+        skills: skillsOrbit.top - bounds.top + skillsOrbit.height * .05,
+        experience: gapImpactY("experience", -4),
+        services: gapImpactY("services", 20),
+      };
       const center = checkpoints[workIndex];
       const centerX = center.x + bounds.left;
       const centerY = center.y + bounds.top;
@@ -282,9 +307,13 @@ export function HomeMotion() {
         const group = inks[index];
         const paths = Array.from(group.querySelectorAll<SVGPathElement>("path"));
         paths.forEach((node) => node.setAttribute("d", path));
-        impacts[index].setAttribute("transform", "translate(" + end.x.toFixed(1) + " " + end.y.toFixed(1) + ")");
         const length = Math.max(1, paths[0].getTotalLength());
-        const result = { start, end, length, offset: routeLength, group,
+        const targetY = impactY[stages[index]];
+        const impactLength = targetY === undefined ? length : distanceAtY(paths[0], length, targetY);
+        const point = targetY === undefined ? end : paths[0].getPointAtLength(impactLength);
+        const impact: Impact = { y: point.y, distance: routeLength + impactLength };
+        impacts[index].setAttribute("transform", "translate(" + point.x.toFixed(1) + " " + point.y.toFixed(1) + ")");
+        const result = { start, end, length, offset: routeLength, impact, group,
           ink: paths.slice(0, -tailLengths.length), tails: paths.slice(-tailLengths.length) };
         routeLength += length;
         return result;
@@ -375,6 +404,7 @@ export function HomeMotion() {
         ))}
         {stages.map((id) => (
           <g key={id} data-impact={id}>
+            {(id === "work" || id === "skills") && <circle className="trace-marker-ring" />}
             <circle r="4" className="trace-checkpoint" />
             <circle r="13" className="impact-wash" />
             <circle r="10" className="impact-ring" />

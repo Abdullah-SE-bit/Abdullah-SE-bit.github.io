@@ -59,8 +59,7 @@
   --preview-width: min(var(--board-width), clamp(370px, calc(2.1 * var(--tile-size)), 450px));
 }
 .work-section .section-title {
-  width: var(--board-width);
-  margin: 0 auto clamp(13px, 2vh, 20px);
+  margin-bottom: clamp(13px, 2vh, 20px);
 }
 .work-grid {
   position: relative;

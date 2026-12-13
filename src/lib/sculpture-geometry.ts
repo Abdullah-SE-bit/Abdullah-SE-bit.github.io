@@ -1,4 +1,5 @@
-import { BufferGeometry, Curve, Float32BufferAttribute, SphereGeometry, TubeGeometry, Vector3 } from "three";
+import { BufferGeometry, Curve, Float32BufferAttribute, Mesh, SphereGeometry, TubeGeometry, Vector3 } from "three";
+import { MeshSurfaceSampler } from "three/addons/math/MeshSurfaceSampler.js";
 
 const turn = Math.PI * 2;
 type Surface = (u: number, v: number) => Vector3;
@@ -209,4 +210,22 @@ export function makeSculpture(index: number) {
   mesh.scale(scale, scale, scale);
   mesh.computeBoundingSphere();
   return mesh;
+}
+
+export function sampleSculpture(index: number, count: number) {
+  const geometry = makeSculpture(index);
+  const sampler = new MeshSurfaceSampler(new Mesh(geometry)).build();
+  const samples = new Float32Array(count * 3);
+  const point = new Vector3();
+  for (let particle = 0; particle < count; particle++) {
+    sampler.sample(point);
+    point.toArray(samples, particle * 3);
+  }
+  return {
+    index,
+    position: geometry.getAttribute("position").array as Float32Array,
+    normal: geometry.getAttribute("normal").array as Float32Array,
+    triangles: geometry.index?.array as Uint16Array | Uint32Array | undefined,
+    samples,
+  };
 }

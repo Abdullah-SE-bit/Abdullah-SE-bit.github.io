@@ -14,6 +14,7 @@ const stops = stages.flatMap((id, stageIndex) => stageIndex === educationIndex
   : [{ id, stageIndex }]);
 const firstEducationStop = stops.findIndex(({ stageIndex }) => stageIndex === educationIndex);
 const lastEducationStop = firstEducationStop + education.years.length - 1;
+const sculptureStops = stages.map((_, stageIndex) => stops.findIndex((stop) => stop.stageIndex === stageIndex));
 const tailLengths = [190, 112, 44];
 const sparkAngles = [0, 34, 82, 124, 170, 211, 252, 301, 334];
 const projectVisibleRatio = .38;
@@ -21,7 +22,7 @@ const readingLine = .68;
 type Point = { x: number; y: number };
 type CardBounds = { left: number; right: number; top: number; bottom: number };
 type Impact = { y: number; distance: number };
-type Segment = { start: Point; end: Point; length: number; offset: number; impact: Impact; group: SVGGElement; ink: SVGPathElement[]; tails: SVGPathElement[] };
+type Segment = { start: Point; end: Point; length: number; offset: number; impact: Impact; group: SVGGElement; core: SVGPathElement; tails: SVGPathElement[]; drawn: number };
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
 function distanceAtY(path: SVGPathElement, length: number, y: number) {
@@ -138,6 +139,7 @@ export function HomeMotion() {
     head.style.visibility = "hidden";
 
     let segments: Segment[] = [];
+    let sculptureDistances: number[] = [];
     let documentTop = 0;
     let routeLength = 0;
     let distance = 0;
@@ -149,6 +151,21 @@ export function HomeMotion() {
     let activationTimer = 0;
     let live = false;
     let disposed = false;
+
+    function trackSculpture(step: number) {
+      if (wrapper.dataset.sculptureStep !== String(step)) wrapper.dataset.sculptureStep = String(step);
+      let progress = Math.max(step, 1);
+      if (!staticMotion && step > 0 && step < sculptureDistances.length) {
+        const checkpoint = sculptureDistances[step];
+        const gap = checkpoint - sculptureDistances[step - 1];
+        const lead = Math.max(1, Math.min(gap * .78, window.innerHeight * .86));
+        const phase = clamp(1 - (checkpoint - distance) / lead, 0, .9999);
+        const opening = step === 1 ? clamp(window.scrollY / (window.innerHeight * .2), 0, 1) : 1;
+        progress = step + phase * opening;
+      }
+      const value = progress.toFixed(4);
+      if (wrapper.dataset.sculptureProgress !== value) wrapper.dataset.sculptureProgress = value;
+    }
 
     function canPlayImpact(index: number) {
       const screenY = segments[index].impact.y + documentTop - window.scrollY;
@@ -184,37 +201,35 @@ export function HomeMotion() {
       let activeIndex = segments.length - 1;
       segments.forEach((segment, index) => {
         const local = clamp(distance - segment.offset, 0, segment.length);
-        const drawn = local > 0.05 ? "yes" : "no";
-        if (segment.group.dataset.drawn !== drawn) segment.group.dataset.drawn = drawn;
-        const offset = String(1 - local / segment.length);
-        if (segment.ink[0].getAttribute("stroke-dashoffset") !== offset) {
-          segment.ink.forEach((path) => path.setAttribute("stroke-dashoffset", offset));
-        }
         if (distance >= segment.impact.distance - 0.01) {
           arrive(index);
           if (readingY >= segment.impact.y) sculptureStep = stops[index].stageIndex + 1;
         }
         if (distance >= segment.offset && distance < segment.offset + segment.length) activeIndex = index;
+        if (segment.drawn !== local) {
+          segment.drawn = local;
+          const drawn = local > 0.05 ? "yes" : "no";
+          if (segment.group.dataset.drawn !== drawn) segment.group.dataset.drawn = drawn;
+          segment.group.setAttribute("stroke-dashoffset", String(1 - local / segment.length));
+        }
         segment.tails.forEach((tail, tailIndex) => {
           const start = clamp(distance - tailLengths[tailIndex] - segment.offset, 0, segment.length);
           const visible = local - start;
           if (visible > 0.4 && !staticMotion) {
             tail.setAttribute("stroke-dasharray", visible.toFixed(1) + " " + (segment.length + 1).toFixed(1));
             tail.setAttribute("stroke-dashoffset", (-start).toFixed(1));
-            tail.setAttribute("visibility", "visible");
+            if (tail.getAttribute("visibility") !== "visible") tail.setAttribute("visibility", "visible");
           } else if (tail.getAttribute("visibility") !== "hidden") {
             tail.setAttribute("visibility", "hidden");
           }
         });
       });
-      if (wrapper.dataset.sculptureStep !== String(sculptureStep)) {
-        wrapper.dataset.sculptureStep = String(sculptureStep);
-      }
+      trackSculpture(sculptureStep);
       if (!staticMotion && distance > 0.1) {
         const active = segments[activeIndex];
         const stage = stages[stops[activeIndex].stageIndex];
         if (head.dataset.traceStage !== stage) head.dataset.traceStage = stage;
-        const point = active.ink[0].getPointAtLength(clamp(distance - active.offset, 0, active.length));
+        const point = active.core.getPointAtLength(clamp(distance - active.offset, 0, active.length));
         head.setAttribute("transform", "translate(" + point.x.toFixed(1) + " " + point.y.toFixed(1) + ")");
         head.style.visibility = "visible";
       }
@@ -337,11 +352,12 @@ export function HomeMotion() {
         const point = targetY === undefined ? end : paths[0].getPointAtLength(impactLength);
         const impact: Impact = { y: point.y, distance: routeLength + impactLength };
         impacts[index].setAttribute("transform", "translate(" + point.x.toFixed(1) + " " + point.y.toFixed(1) + ")");
-        const result = { start, end, length, offset: routeLength, impact, group,
-          ink: paths.slice(0, -tailLengths.length), tails: paths.slice(-tailLengths.length) };
+        const result = { start, end, length, offset: routeLength, impact, group, core: paths[0], drawn: -1,
+          tails: paths.slice(-tailLengths.length) };
         routeLength += length;
         return result;
       });
+      sculptureDistances = sculptureStops.map((index) => segments[index].impact.distance);
       if (previousLength) distance = clamp(distance / previousLength, 0, 1) * routeLength;
       followScroll();
       if (!previousLength && !gated && !staticMotion) {
@@ -422,10 +438,10 @@ export function HomeMotion() {
     <>
       <svg ref={trace} className="page-trace" aria-hidden="true" fill="none">
         {stops.map(({ id }) => (
-          <g key={id} data-segment={id}>
-            <path className="trace-halo" data-trace-ink pathLength="1" strokeDasharray="1 1" strokeDashoffset="1" />
-            <path className="trace-glow" data-trace-ink pathLength="1" strokeDasharray="1 1" strokeDashoffset="1" />
-            <path className="trace-core" data-trace-ink pathLength="1" strokeDasharray="1 1" strokeDashoffset="1" />
+          <g key={id} data-segment={id} strokeDashoffset="1">
+            <path className="trace-halo" data-trace-ink pathLength="1" strokeDasharray="1 1" />
+            <path className="trace-glow" data-trace-ink pathLength="1" strokeDasharray="1 1" />
+            <path className="trace-core" data-trace-ink pathLength="1" strokeDasharray="1 1" />
             {tailLengths.map((length, index) => <path key={length} className={"trace-tail tail-" + index} visibility="hidden" />)}
           </g>
         ))}

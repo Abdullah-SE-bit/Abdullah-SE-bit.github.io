@@ -1,20 +1,20 @@
 import {
-  AdditiveBlending, BufferGeometry, Color, DirectionalLight, Float32BufferAttribute,
+  AdditiveBlending, BufferAttribute, BufferGeometry, Color, DirectionalLight, Float32BufferAttribute,
   Group, HemisphereLight, MathUtils, Mesh, MeshStandardMaterial, NeutralToneMapping, PerspectiveCamera, PMREMGenerator,
   Points, Scene, ShaderMaterial, Vector3, WebGLRenderer,
 } from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { MeshSurfaceSampler } from "three/addons/math/MeshSurfaceSampler.js";
-import { makeSculpture, sculptureForms } from "./sculpture-geometry";
+import { sampleSculpture, sculptureForms } from "./sculpture-geometry";
 
 const views = [
   { x: .78, y: .47, tilt: .29 }, { x: .28, y: .79, tilt: -.24 }, { x: .76, y: .45, tilt: .53 },
   { x: .22, y: .58, tilt: -.37 }, { x: .79, y: .55, tilt: .13 }, { x: .27, y: .51, tilt: -.49 },
   { x: .75, y: .56, tilt: .31 }, { x: .57, y: .45, tilt: -.15 },
 ];
-const duration = 1560;
 const count = 2650;
 const dispersedStage = 1;
+const assemblyStart = .88;
+const assemblySeconds = .19;
 const motionQuery = "(prefers-reduced-motion: reduce)";
 const { clamp, lerp, smoothstep } = MathUtils;
 
@@ -106,7 +106,7 @@ function particleCloud() {
 
       void main() {
         float stagger = seed * 0.13;
-        float pull = smoothstep(0.25 + stagger, 0.94, phase);
+        float pull = smoothstep(0.21 + stagger, 0.88, phase);
         float spread = pow(sin(3.14159 * clamp((phase - stagger * 0.7) / (1.0 - stagger * 0.7), 0.0, 1.0)), 1.35);
         vec3 shape = mix(position, destination, pull);
         vec3 radial = mix(normalize(position + vec3(0.0001)), normalize(destination + vec3(0.0001)), pull);
@@ -121,7 +121,7 @@ function particleCloud() {
         view.xyz = mix(view.xyz, vec3(dispersed * depth / lens, -depth), looseness);
         gl_Position = projectionMatrix * view;
         gl_PointSize = clamp((1.03 + 2.6 * pow(seed, 1.7)) * pixelRatio * (5.9 / -view.z), 0.9, 5.0);
-        visibility = smoothstep(0.025 + stagger, 0.25 + stagger, phase) * (1.0 - smoothstep(0.74, 1.0, phase));
+        visibility = smoothstep(0.015 + stagger, 0.22 + stagger, phase) * (1.0 - smoothstep(0.9, 1.0, phase));
         float ambient = (0.1 + 0.16 * sin(time * 0.75 + seed * 20.0) + seed * 0.35) * smoothstep(fieldThreshold, 0.94, seed);
         visibility = mix(visibility, ambient, looseness);
         glint = seed;
@@ -157,7 +157,7 @@ function spotlight(scene: Scene, intensity: number, x: number, y: number, z: num
   scene.add(light);
 }
 
-type Transition = { from: number; to: number; started: number };
+type ShapeData = ReturnType<typeof sampleSculpture>;
 
 export function mountSculpture(canvas: HTMLCanvasElement) {
   const layer = canvas.parentElement!;
@@ -178,7 +178,7 @@ export function mountSculpture(canvas: HTMLCanvasElement) {
   scene.add(object);
   const studio = new RoomEnvironment();
   const generator = new PMREMGenerator(renderer);
-  const lighting = generator.fromScene(studio, .07);
+  const lighting = generator.fromScene(studio, .07, .1, 100, { size: 128 });
   scene.environment = lighting.texture;
   studio.dispose();
   generator.dispose();
@@ -188,134 +188,170 @@ export function mountSculpture(canvas: HTMLCanvasElement) {
   spotlight(scene, 1.2, -3, -3, 1);
 
   const meshes = new Map<number, { mesh: Mesh; density: { value: number }; samples: Float32Array }>();
+  const pending = new Set<number>();
+  const fallbackTimers = new Set<number>();
   const particles = particleCloud();
   object.add(particles);
+  let worker: Worker | undefined;
   let frame = 0;
+  let lastFrame = 0;
+  let frameInterval = 16;
   let lastTime = 0;
   let elapsed = 0;
   let scroll = window.scrollY;
+  let visualScroll = scroll;
   let width = 1;
   let height = 1;
-  let transition: Transition | undefined;
-  let preferred = readStage();
-  let settled = preferred;
+  let previousProgress = -1;
+  let assembly: { step: number; started: number } | undefined;
+  let fromBuffer = -1;
+  let toBuffer = -1;
 
   function readStage() {
     return clamp(Number(page.dataset.sculptureStep) || dispersedStage, dispersedStage, sculptureForms.length - 1);
   }
 
-  function shape(index: number) {
-    const existing = meshes.get(index);
-    if (existing) return existing;
-    const surface = sculptureSurface(sculptureColor);
-    const geometry = makeSculpture(index);
-    const mesh = new Mesh(geometry, surface.material);
-    const sampler = new MeshSurfaceSampler(mesh).build();
-    const samples = new Float32Array(count * 3);
-    const point = new Vector3();
-    for (let particle = 0; particle < count; particle++) {
-      sampler.sample(point);
-      point.toArray(samples, particle * 3);
-    }
-    mesh.visible = false;
-    object.add(mesh);
-    const result = { mesh, density: surface.density, samples };
-    meshes.set(index, result);
-    return result;
+  function readProgress() {
+    return clamp(Number(page.dataset.sculptureProgress) || readStage(), dispersedStage, sculptureForms.length - 1);
   }
 
-  function startTransition(time: number) {
-    const source = shape(settled === dispersedStage ? preferred : settled);
-    const destination = shape(preferred === dispersedStage ? settled : preferred);
-    for (const [attribute, samples] of [["position", source.samples], ["destination", destination.samples]] as const) {
+  function travelProgress(progress: number) {
+    const step = Math.floor(progress);
+    return step + (progress - step) * assemblyStart;
+  }
+
+  function cacheShape({ index, position, normal, triangles, samples }: ShapeData) {
+    pending.delete(index);
+    const surface = sculptureSurface(sculptureColor);
+    const geometry = new BufferGeometry();
+    geometry.setAttribute("position", new BufferAttribute(position, 3));
+    geometry.setAttribute("normal", new BufferAttribute(normal, 3));
+    if (triangles) geometry.setIndex(new BufferAttribute(triangles, 1));
+    const mesh = new Mesh(geometry, surface.material);
+    mesh.visible = false;
+    mesh.frustumCulled = false;
+    object.add(mesh);
+    meshes.set(index, { mesh, density: surface.density, samples });
+    if (!motionAllowed() && index === readStage()) render(readStage());
+  }
+
+  function prepare(index: number) {
+    if (index <= dispersedStage || index >= sculptureForms.length || meshes.has(index) || pending.has(index)) return;
+    pending.add(index);
+    if (worker) {
+      worker.postMessage({ index, count });
+    } else {
+      const timer = window.setTimeout(() => {
+        fallbackTimers.delete(timer);
+        cacheShape(sampleSculpture(index, count));
+      }, 0);
+      fallbackTimers.add(timer);
+    }
+  }
+
+  function updateParticles(from: number, to: number, source: Float32Array, destination: Float32Array) {
+    if (fromBuffer === from && toBuffer === to) return;
+    fromBuffer = from;
+    toBuffer = to;
+    for (const [attribute, samples] of [["position", source], ["destination", destination]] as const) {
       const buffer = particles.geometry.getAttribute(attribute) as Float32BufferAttribute;
       buffer.copyArray(samples);
       buffer.needsUpdate = true;
     }
-    particles.material.uniforms.fromColor.value.copy(settled === dispersedStage ? ambientParticleColor : sculptureColor);
-    particles.material.uniforms.toColor.value.copy(preferred === dispersedStage ? ambientParticleColor : sculptureColor);
-    particles.material.uniforms.fromField.value = Number(settled === dispersedStage);
-    particles.material.uniforms.toField.value = Number(preferred === dispersedStage);
-    transition = { from: settled, to: preferred, started: time };
+    const uniforms = particles.material.uniforms;
+    uniforms.fromColor.value.copy(from === dispersedStage ? ambientParticleColor : sculptureColor);
+    uniforms.toColor.value.copy(to === dispersedStage ? ambientParticleColor : sculptureColor);
+    uniforms.fromField.value = Number(from === dispersedStage);
+    uniforms.toField.value = Number(to === dispersedStage);
   }
 
   function motionAllowed() {
     return !preference.matches && root.dataset.motion !== "off";
   }
 
-  function render(canMove: boolean) {
-    const time = elapsed * 1000;
-    if (!canMove) {
-      transition = undefined;
-      settled = preferred;
-    }
-    if (transition && time - transition.started >= duration) {
-      settled = transition.to;
-      transition = undefined;
-    }
-    if (canMove && !transition && preferred !== settled) startTransition(time);
-
+  function render(progress: number) {
+    if (renderer.getContext().isContextLost()) return;
+    const fromIndex = Math.floor(progress);
+    const toIndex = Math.ceil(progress);
+    const outgoing = meshes.get(fromIndex);
+    const incoming = meshes.get(toIndex);
+    prepare(fromIndex);
+    prepare(toIndex);
+    if ((fromIndex !== dispersedStage && !outgoing) || (toIndex !== dispersedStage && !incoming)) return;
     for (const { mesh } of meshes.values()) mesh.visible = false;
-    const phase = transition ? clamp((time - transition.started) / duration, 0, 1) : 0;
-    const dispersed = settled === dispersedStage;
+    const phase = progress - fromIndex;
+    const dispersed = fromIndex === dispersedStage;
     const uniforms = particles.material.uniforms;
     uniforms.time.value = elapsed;
-    particles.visible = Boolean(transition) || dispersed;
-    if (transition) {
-      if (!dispersed) {
-        const outgoing = shape(transition.from);
-        outgoing.density.value = 1 - smoothstep(phase, .01, .33);
+    uniforms.phase.value = phase;
+    particles.visible = phase > 0 || dispersed;
+    let state: string;
+    if (phase > 0 && incoming) {
+      updateParticles(fromIndex, toIndex, (outgoing ?? incoming).samples, incoming.samples);
+      if (outgoing) {
+        outgoing.density.value = 1 - smoothstep(phase, .02, .29);
         outgoing.mesh.visible = outgoing.density.value > 0;
       }
-      if (transition.to !== dispersedStage) {
-        const incoming = shape(transition.to);
-        incoming.density.value = smoothstep(phase, .66, .995);
-        incoming.mesh.visible = incoming.density.value > 0;
-      }
-      uniforms.phase.value = phase;
-      const state = !dispersed && phase < .33 ? "fracture" : phase < .66 || transition.to === dispersedStage ? "particles" : "assemble";
-      if (layer.dataset.sculpturePhase !== state) layer.dataset.sculpturePhase = state;
-    } else if (dispersed) {
-      uniforms.phase.value = 0;
+      incoming.density.value = smoothstep(phase, assemblyStart, 1);
+      incoming.mesh.visible = incoming.density.value > 0;
+      state = !dispersed && phase < .29 ? "fracture" : phase <= assemblyStart + .00001 ? "particles" : "assemble";
+    } else if (outgoing) {
+      outgoing.mesh.visible = true;
+      outgoing.density.value = 1;
+      state = "solid";
+    } else {
+      fromBuffer = toBuffer = -1;
       uniforms.fromField.value = uniforms.toField.value = 1;
       uniforms.fromColor.value.copy(ambientParticleColor);
       uniforms.toColor.value.copy(ambientParticleColor);
-      if (layer.dataset.sculpturePhase !== "dispersed") {
-        layer.dataset.sculpturePhase = "dispersed";
-        delete layer.dataset.sculptureForm;
-      }
-    } else {
-      const solid = shape(settled);
-      solid.mesh.visible = true;
-      solid.density.value = 1;
-      if (layer.dataset.sculpturePhase !== "solid") layer.dataset.sculpturePhase = "solid";
-      const form = sculptureForms[settled].name;
+      state = "dispersed";
+    }
+    if (layer.dataset.sculpturePhase !== state) layer.dataset.sculpturePhase = state;
+    if (state === "solid") {
+      const form = sculptureForms[fromIndex].name;
       if (layer.dataset.sculptureForm !== form) layer.dataset.sculptureForm = form;
+    } else if (layer.dataset.sculptureForm) {
+      delete layer.dataset.sculptureForm;
     }
 
-    const from = views[settled];
-    const to = transition ? views[transition.to] : from;
-    const transfer = smoothstep(phase, .12, .86);
+    const from = views[fromIndex];
+    const to = views[toIndex];
+    const transfer = smoothstep(phase, .12, .89);
     const halfHeight = Math.tan(MathUtils.degToRad(camera.fov / 2)) * camera.position.z;
     const halfWidth = halfHeight * camera.aspect;
     const mobile = width < 760;
-    const progress = scroll / Math.max(640, height);
-    const x = lerp(from.x, to.x, transfer) + Math.sin(progress * .66) * .031;
-    const y = lerp(from.y, to.y, transfer) + Math.cos(progress * .71) * .024;
+    const scrollProgress = visualScroll / Math.max(640, height);
+    const x = lerp(from.x, to.x, transfer) + Math.sin(scrollProgress * .66) * .031;
+    const y = lerp(from.y, to.y, transfer) + Math.cos(scrollProgress * .71) * .024;
     object.position.set((x * 2 - 1) * halfWidth, (1 - y * 2) * halfHeight, 0);
     const scale = Math.min(halfHeight * .73, halfWidth * (mobile ? .99 : .73));
     object.scale.setScalar(scale);
-    object.rotation.set(-.38 + Math.sin(progress * .56) * .24 + elapsed * .07,
-      -.39 + progress * .56 + elapsed * .12, lerp(from.tilt, to.tilt, transfer));
+    object.rotation.set(-.38 + Math.sin(scrollProgress * .56) * .24 + elapsed * .07,
+      -.39 + scrollProgress * .56 + elapsed * .12, lerp(from.tilt, to.tilt, transfer));
     renderer.render(scene, camera);
   }
 
   function animate(time: number) {
-    const interval = width < 760 ? 36 : 30;
+    if (lastFrame) frameInterval = lerp(frameInterval, Math.min(50, time - lastFrame), .12);
+    lastFrame = time;
+    const progress = readProgress();
+    const moving = assembly || progress !== previousProgress || Math.abs(scroll - visualScroll) > .5;
+    const interval = moving && frameInterval < 22 ? 16 : 32;
     if (!lastTime || time - lastTime >= interval) {
-      elapsed += lastTime ? Math.min(64, time - lastTime) / 1000 : 0;
+      const delta = lastTime ? Math.min(64, time - lastTime) : 16;
+      elapsed += delta / 1000;
+      visualScroll = lerp(visualScroll, scroll, 1 - Math.exp(-delta / 90));
       lastTime = time;
-      render(true);
+      const step = Math.floor(progress);
+      if (step > dispersedStage && previousProgress >= step - 1 && previousProgress < step) {
+        assembly = { step, started: elapsed };
+      }
+      if (assembly && (assembly.step !== step || elapsed >= assembly.started + assemblySeconds)) assembly = undefined;
+      const renderedProgress = assembly
+        ? lerp(step - 1 + assemblyStart, step, smoothstep(elapsed - assembly.started, 0, assemblySeconds))
+        : travelProgress(progress);
+      previousProgress = progress;
+      render(renderedProgress);
     }
     frame = requestAnimationFrame(animate);
   }
@@ -325,24 +361,25 @@ export function mountSculpture(canvas: HTMLCanvasElement) {
     height = canvas.clientHeight || 1;
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
-    const pixelRatio = Math.min(window.devicePixelRatio || 1, width < 760 ? 1.4 : 1.35);
+    const pixelRatio = Math.min(window.devicePixelRatio || 1, width < 760 ? 1 : 1.15, Math.sqrt(1_150_000 / (width * height)));
     renderer.setPixelRatio(pixelRatio);
     renderer.setSize(width, height, false);
     particles.material.uniforms.pixelRatio.value = pixelRatio;
     particles.material.uniforms.fieldThreshold.value = width < 760 ? .74 : .35;
-    render(motionAllowed());
+    render(motionAllowed() ? travelProgress(readProgress()) : readStage());
   }
 
   function syncMotion() {
     cancelAnimationFrame(frame);
-    lastTime = 0;
-    if (!motionAllowed()) render(false);
+    lastFrame = lastTime = 0;
+    frameInterval = 16;
+    assembly = undefined;
+    if (!motionAllowed()) render(readStage());
     else if (!document.hidden) frame = requestAnimationFrame(animate);
   }
 
   function stageChanged() {
-    preferred = readStage();
-    if (!motionAllowed()) render(false);
+    if (!motionAllowed()) render(readStage());
   }
 
   function readScroll() {
@@ -353,6 +390,25 @@ export function mountSculpture(canvas: HTMLCanvasElement) {
     event.preventDefault();
     cancelAnimationFrame(frame);
     layer.dataset.sculpturePhase = "unavailable";
+  }
+
+  try {
+    worker = new Worker(new URL("./sculpture-worker.ts", import.meta.url), { type: "module" });
+    worker.onmessage = (event: MessageEvent<ShapeData>) => cacheShape(event.data);
+    worker.onerror = () => {
+      worker?.terminate();
+      worker = undefined;
+      pending.clear();
+      if (!motionAllowed()) render(readStage());
+    };
+    const step = readStage();
+    prepare(step);
+    prepare(step + 1);
+    for (let index = dispersedStage + 1; index < sculptureForms.length; index++) prepare(index);
+  } catch {
+    worker?.terminate();
+    worker = undefined;
+    pending.clear();
   }
 
   const observe = new MutationObserver(stageChanged);
@@ -371,6 +427,8 @@ export function mountSculpture(canvas: HTMLCanvasElement) {
 
   return () => {
     cancelAnimationFrame(frame);
+    worker?.terminate();
+    fallbackTimers.forEach((timer) => window.clearTimeout(timer));
     observe.disconnect();
     settings.disconnect();
     layout.disconnect();

@@ -119,9 +119,19 @@ html[data-journey="active"]:has([data-stage="hero"]:not([data-arrival])) .site-h
 [data-journey] [data-arrival="animated"] :is(h2, .section-title)[data-stage-piece] {
   animation: stage-heading .8s .22s var(--ease) both;
 }
-[data-journey] [data-arrival="animated"] :is(.skill-group, .timeline-card, .service-card) {
+[data-journey] [data-arrival="animated"] :is(.skill-group, .service-card) {
   animation: stage-tile .86s calc(.43s + var(--piece-delay, 0s)) var(--ease) both;
 }
+[data-motion="on"] .education-entry:not([data-arrival]) > :is(.education-card, .education-year) { opacity: 0; }
+[data-motion="on"] .education-entry[data-arrival="animated"] .education-card { animation: stage-tile .65s .1s var(--ease) both; }
+[data-motion="on"] .education-entry[data-arrival="animated"] .education-year { animation: stage-piece .44s .06s var(--ease) both; }
+[data-motion="on"] [data-education-impact][data-armed]:not([data-hit]) .trace-checkpoint {
+  fill: var(--trace-color);
+  animation: education-next-point .3s .75s var(--ease) both;
+}
+[data-motion="off"] [data-education-impact] { display: inline; }
+[data-motion="off"] [data-education-impact] .trace-checkpoint { fill: var(--trace-color); opacity: .63; }
+@keyframes education-next-point { from { opacity: 0; } to { opacity: .53; } }
 .stage-content [data-stage-piece]:nth-child(2) { --piece-delay: .13s; }
 .stage-content [data-stage-piece]:nth-child(3) { --piece-delay: .23s; }
 .stage-content [data-stage-piece]:nth-child(4) { --piece-delay: .33s; }

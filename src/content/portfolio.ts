@@ -18,14 +18,34 @@ export const profile = {
 
 export const education = {
   degree: "BS Software Engineering",
-  semester: "Fifth semester",
-  dates: "Aug 2023 – May 2027 (expected)",
-  coursework: [
-    "Object-oriented programming",
-    "Data structures & algorithms",
-    "Database management systems",
-    "Operating systems",
-    "Software design & architecture",
+  expectedGraduation: 2028,
+  years: [
+    {
+      year: 2024,
+      title: "Fundamentals",
+      topics: ["Object-Oriented Programming (OOP), Programming Fundamentals, and Software Engineering Principles."],
+    },
+    {
+      year: 2025,
+      title: "Data & Architecture",
+      topics: ["Data Structures & Algorithms (DSA), Database Systems, Software Design, and Requirements Engineering."],
+    },
+    {
+      year: 2026,
+      title: "Advanced Systems & Operations",
+      topics: [
+        "Artificial Intelligence and Software Quality Assurance (QA).",
+        "DevOps and RAGOps, including containerization with Docker and container orchestration with Kubernetes.",
+      ],
+    },
+    {
+      year: 2027,
+      title: "Applied AI & Multi-Agent Systems",
+      topics: [
+        "FleetPulse AI covered time-series feature engineering, remaining useful life prediction, model benchmarking, SHAP explainability, and genetic-algorithm scheduling.",
+        "The Go/No-Go Idea Validator covered multi-agent workflows, retrieval-augmented generation (RAG), evidence-backed scoring, and rule-based verdicts with sensitivity analysis.",
+      ],
+    },
   ],
 };
 

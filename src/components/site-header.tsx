@@ -13,7 +13,7 @@ const sections = [
   { id: "services", label: "Services" },
   { id: "work", label: "Our work" },
   { id: "about", label: "About" },
-  { id: "experience", label: "Experience" },
+  { id: "experience", label: "Education" },
   { id: "contact", label: "Contact" },
 ];
 

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Search, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { profile, projects } from "@/content/portfolio";
+import { education, profile, projects } from "@/content/portfolio";
 
 const entries = [
   { label: "Home", href: "/#top", type: "Section", terms: profile.name },
@@ -11,7 +11,7 @@ const entries = [
   { label: "Our work", href: "/#work", type: "Section", terms: "projects case studies portfolio" },
   { label: "About", href: "/#about", type: "Section", terms: profile.summary },
   { label: "Skills & technologies", href: "/#skills", type: "Section", terms: "codes programming frameworks databases tools" },
-  { label: "Experience & education", href: "/#experience", type: "Section", terms: profile.university },
+  { label: "Education", href: "/#experience", type: "Section", terms: `${profile.university} ${education.degree}` },
   { label: "Contact", href: "/#contact", type: "Section", terms: "email whatsapp phone social start a project" },
   ...projects.map(({ slug, name, stack, area }) => ({
     label: name, href: "/work/" + slug, type: "Project", terms: [area, ...stack].join(" "),

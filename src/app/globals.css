@@ -371,29 +371,13 @@ html[data-journey]:has([data-portfolio]):not(:has(#contact[data-arrival])) .site
 }
 .skill-group h3 { margin-bottom: 9px; font: 600 .97rem/1.35 var(--body); letter-spacing: -.01em; }
 
-.experience-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
-.timeline-card, .service-card {
+.service-card {
   min-width: 0;
   border: 1px solid var(--border);
   border-radius: 16px;
   padding: clamp(18px, 2.4vw, 30px);
   background: linear-gradient(135deg, var(--surface), var(--surface-dark));
 }
-.timeline-card .tile-icon {
-  display: inline-grid;
-  place-items: center;
-  margin-bottom: 15px;
-  width: 42px;
-  height: 42px;
-  border: 1px solid #8d619a;
-  border-radius: 9px;
-  background: #4a2c58;
-  color: var(--link);
-}
-.timeline-card h3 { margin-top: 7px; margin-bottom: 10px; }
-.timeline-card p:not(.project-area) { color: var(--muted); }
-.timeline-card .chips { margin-top: 16px; }
-.timeline-card .text-link { margin-top: 16px; }
 .timeline-date { color: var(--muted); font-size: .9rem; }
 .services-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 24px; gap: 14px; }
 .service-card { display: flex; flex-direction: column; gap: 12px; }
@@ -627,7 +611,6 @@ html[data-journey]:has([data-portfolio]):not(:has(#contact[data-arrival])) .site
   .about-panel .aspiration { margin-top: 0; }
   .about-lead { margin-top: 13px; }
   .skills-grid { margin-top: 16px; }
-  .experience-grid { gap: 11px; }
   .contact-section { padding-bottom: 57px; }
   .contact-section .stage-content { grid-template-columns: 1fr; gap: 24px; }
   .contact-copy p { margin-top: 11px; }
@@ -644,7 +627,7 @@ html[data-journey]:has([data-portfolio]):not(:has(#contact[data-arrival])) .site
 }
 
 @media (max-width: 530px) {
-  .experience-grid, .services-grid, .form-row { grid-template-columns: 1fr; }
+  .services-grid, .form-row { grid-template-columns: 1fr; }
   .services-grid { margin-top: 17px; }
   .about-panel h2 { font-size: clamp(1.95rem, 8.1vw, 2.55rem); }
   .skills-grid { gap: 12px 9px; }

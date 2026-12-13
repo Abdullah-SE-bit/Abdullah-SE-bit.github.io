@@ -2,11 +2,18 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Activity, Pause } from "lucide-react";
+import { education } from "@/content/portfolio";
 
 const reducedQuery = "(prefers-reduced-motion: reduce)";
 const motionKey = "portfolio-motion";
 const stages = ["hero", "work", "about", "skills", "experience", "services", "contact"];
 const workIndex = stages.indexOf("work");
+const educationIndex = stages.indexOf("experience");
+const stops = stages.flatMap((id, stageIndex) => stageIndex === educationIndex
+  ? education.years.map(({ year }) => ({ id: `education-${year}`, stageIndex }))
+  : [{ id, stageIndex }]);
+const firstEducationStop = stops.findIndex(({ stageIndex }) => stageIndex === educationIndex);
+const lastEducationStop = firstEducationStop + education.years.length - 1;
 const tailLengths = [190, 112, 44];
 const sparkAngles = [0, 34, 82, 124, 170, 211, 252, 301, 334];
 const projectVisibleRatio = .38;
@@ -28,7 +35,7 @@ function distanceAtY(path: SVGPathElement, length: number, y: number) {
   return (low + high) / 2;
 }
 
-function doodlePath(start: Point, end: Point, index: number, width: number, mobile: boolean) {
+function doodlePath(start: Point, end: Point, index: number, width: number, mobile: boolean, leadIn?: Point) {
   const rise = end.y - start.y;
   const drift = end.x - start.x;
   const swings = [1, -1, 1, -1, -1, 1, -1];
@@ -36,7 +43,8 @@ function doodlePath(start: Point, end: Point, index: number, width: number, mobi
   const middleX = start.x + drift * .54 + stroke * .58;
   const middleY = start.y + rise * .53;
   const at = (x: number, y: number) => clamp(x, 13, width - 13).toFixed(1) + " " + y.toFixed(1);
-  return "M" + at(start.x, start.y)
+  const move = leadIn ? "M" + at(leadIn.x, leadIn.y) + " L" : "M";
+  return move + at(start.x, start.y)
     + " C" + at(start.x + stroke * .17, start.y + rise * .16)
     + " " + at(middleX + stroke * .44, start.y + rise * .24) + " " + at(middleX, middleY)
     + " C" + at(middleX - stroke * .42, start.y + rise * .73)
@@ -110,8 +118,11 @@ export function HomeMotion() {
     const inks = Array.from(svg.querySelectorAll<SVGGElement>("[data-segment]"));
     const impacts = Array.from(svg.querySelectorAll<SVGGElement>("[data-impact]"));
     const head = svg.querySelector<SVGGElement>("[data-trace-head]")!;
-    const anchors = stages.map((id) => page.querySelector<HTMLElement>('[data-trace-point="' + id + '"]')!);
+    const anchors = stops.map(({ id }) => page.querySelector<HTMLElement>('[data-trace-point="' + id + '"]')!);
     const chapters = stages.map((id) => page.querySelector<HTMLElement>('[data-stage="' + id + '"]')!);
+    const arrivals = stops.map(({ id, stageIndex }) => stageIndex === educationIndex
+      ? page.querySelector<HTMLElement>('[data-education-entry="' + id + '"]')!
+      : chapters[stageIndex]);
     const workBoard = chapters[workIndex].querySelector<HTMLElement>(".work-grid")!;
     const projectCards = Array.from(chapters[workIndex].querySelectorAll<HTMLElement>("[data-project-motion]"));
     const visibleProjects = new Set<HTMLElement>();
@@ -141,15 +152,20 @@ export function HomeMotion() {
 
     function canPlayImpact(index: number) {
       const screenY = segments[index].impact.y + documentTop - window.scrollY;
-      return gated && Boolean(root.dataset.journey) && screenY > 54 && screenY < window.innerHeight - 22;
+      const enabled = !staticMotion && (stops[index].stageIndex === educationIndex || (gated && Boolean(root.dataset.journey)));
+      return enabled && screenY > 54 && screenY < window.innerHeight - 22;
     }
 
     function arrive(index: number) {
-      if (chapters[index].dataset.arrival) return;
+      if (arrivals[index].dataset.arrival) return;
+      const { stageIndex } = stops[index];
       const animated = canPlayImpact(index);
-      chapters[index].dataset.arrival = animated ? "animated" : "settled";
+      const arrival = animated ? "animated" : "settled";
+      arrivals[index].dataset.arrival = arrival;
+      if (!chapters[stageIndex].dataset.arrival) chapters[stageIndex].dataset.arrival = arrival;
       if (animated) impacts[index].dataset.hit = "yes";
-      if (index === workIndex) revealVisibleProjects();
+      if (stageIndex === educationIndex && index < lastEducationStop) impacts[index + 1].dataset.armed = "yes";
+      if (stageIndex === workIndex) revealVisibleProjects();
     }
 
     function revealVisibleProjects() {
@@ -176,7 +192,7 @@ export function HomeMotion() {
         }
         if (distance >= segment.impact.distance - 0.01) {
           arrive(index);
-          if (readingY >= segment.impact.y) sculptureStep = index + 1;
+          if (readingY >= segment.impact.y) sculptureStep = stops[index].stageIndex + 1;
         }
         if (distance >= segment.offset && distance < segment.offset + segment.length) activeIndex = index;
         segment.tails.forEach((tail, tailIndex) => {
@@ -196,7 +212,7 @@ export function HomeMotion() {
       }
       if (!staticMotion && distance > 0.1) {
         const active = segments[activeIndex];
-        const stage = stages[activeIndex];
+        const stage = stages[stops[activeIndex].stageIndex];
         if (head.dataset.traceStage !== stage) head.dataset.traceStage = stage;
         const point = active.ink[0].getPointAtLength(clamp(distance - active.offset, 0, active.length));
         head.setAttribute("transform", "translate(" + point.x.toFixed(1) + " " + point.y.toFixed(1) + ")");
@@ -212,13 +228,13 @@ export function HomeMotion() {
         const timeConstant = chapters[0].dataset.arrival ? 88 : 143;
         const next = distance + (target - distance) * (1 - Math.exp(-delta / timeConstant));
         const settled = Math.abs(target - next) < 0.8 ? target : next;
-        const checkpoint = segments.find((segment, index) => {
+        const checkpoint = segments.findIndex((segment, index) => {
           const arrival = segment.impact.distance;
-          return distance < arrival && settled >= arrival && !chapters[index].dataset.arrival && canPlayImpact(index);
+          return distance < arrival && settled >= arrival && !arrivals[index].dataset.arrival && canPlayImpact(index);
         });
-        if (checkpoint) {
-          distance = checkpoint.impact.distance;
-          holdUntil = time + 240;
+        if (checkpoint >= 0) {
+          distance = segments[checkpoint].impact.distance;
+          holdUntil = time + (stops[checkpoint].stageIndex === educationIndex ? 750 : 240);
         } else {
           distance = settled;
         }
@@ -269,7 +285,7 @@ export function HomeMotion() {
       const board = workBoard.getBoundingClientRect();
       const skillsOrbit = wrapper.querySelector<HTMLElement>(".skills-orbit")!.getBoundingClientRect();
       const gapImpactY = (stage: string, desktopOffset: number) => {
-        const gap = anchors[stages.indexOf(stage)].parentElement!.getBoundingClientRect();
+        const gap = anchors[stops.findIndex(({ id }) => id === stage)].parentElement!.getBoundingClientRect();
         return gap.top - bounds.top + (mobile ? gap.height * .25 : desktopOffset);
       };
       // Use the nearby layout edges to place impacts on the existing curves.
@@ -277,7 +293,6 @@ export function HomeMotion() {
         work: board.top - bounds.top - (mobile ? 16 : 27),
         about: gapImpactY("about", 16),
         skills: skillsOrbit.top - bounds.top + skillsOrbit.height * .05,
-        experience: gapImpactY("experience", -4),
         services: gapImpactY("services", 20),
       };
       const center = checkpoints[workIndex];
@@ -292,22 +307,32 @@ export function HomeMotion() {
       const exitEntryY = exitBlock ? exitBlock.top - bounds.top - 12 : center.y + 20;
       const lowerService = "#services .service-card:last-child";
       const servicesClearance = clearance(mobile ? "#services .service-card:nth-of-type(2)" : lowerService, lowerService);
+      const educationBottom = arrivals[lastEducationStop].getBoundingClientRect().bottom - bounds.top;
       routeLength = 0;
       segments = points.slice(1).map((end, index) => {
         const start = points[index];
-        const previous = stages[index - 1];
-        const path = index === workIndex
-          ? pathThroughBoard(start, end, center.x, board.top - bounds.top - 14, center.y - 27, 0)
-          : previous === "work"
-            ? pathThroughBoard(start, end, exitLane, exitEntryY, board.bottom - bounds.top + 15, 25)
-            : previous === "services"
-              ? pathAroundCard(start, end, servicesClearance, bounds.width, true)
-              : doodlePath(start, end, index, bounds.width, mobile);
+        const { stageIndex, id } = stops[index];
+        const previous = stages[stageIndex - 1];
+        let path: string;
+        if (index > firstEducationStop && index <= lastEducationStop) {
+          path = `M${start.x.toFixed(1)} ${start.y.toFixed(1)} L${end.x.toFixed(1)} ${end.y.toFixed(1)}`;
+        } else if (stageIndex === workIndex) {
+          path = pathThroughBoard(start, end, center.x, board.top - bounds.top - 14, center.y - 27, 0);
+        } else if (previous === "work") {
+          path = pathThroughBoard(start, end, exitLane, exitEntryY, board.bottom - bounds.top + 15, 25);
+        } else if (previous === "services") {
+          path = pathAroundCard(start, end, servicesClearance, bounds.width, true);
+        } else if (previous === "experience") {
+          const exit = { x: start.x, y: educationBottom + 12 };
+          path = doodlePath(exit, end, stageIndex, bounds.width, mobile, start);
+        } else {
+          path = doodlePath(start, end, stageIndex, bounds.width, mobile);
+        }
         const group = inks[index];
         const paths = Array.from(group.querySelectorAll<SVGPathElement>("path"));
         paths.forEach((node) => node.setAttribute("d", path));
         const length = Math.max(1, paths[0].getTotalLength());
-        const targetY = impactY[stages[index]];
+        const targetY = impactY[id];
         const impactLength = targetY === undefined ? length : distanceAtY(paths[0], length, targetY);
         const point = targetY === undefined ? end : paths[0].getPointAtLength(impactLength);
         const impact: Impact = { y: point.y, distance: routeLength + impactLength };
@@ -320,7 +345,10 @@ export function HomeMotion() {
       if (previousLength) distance = clamp(distance / previousLength, 0, 1) * routeLength;
       followScroll();
       if (!previousLength && !gated && !staticMotion) {
-        distance = target;
+        const first = segments[firstEducationStop];
+        const last = segments[lastEducationStop];
+        const inEducation = target >= first.impact.distance && target <= last.impact.distance;
+        distance = inEducation ? first.offset : target;
         paint();
       }
     }
@@ -393,7 +421,7 @@ export function HomeMotion() {
   return (
     <>
       <svg ref={trace} className="page-trace" aria-hidden="true" fill="none">
-        {stages.map((id) => (
+        {stops.map(({ id }) => (
           <g key={id} data-segment={id}>
             <path className="trace-halo" data-trace-ink pathLength="1" strokeDasharray="1 1" strokeDashoffset="1" />
             <path className="trace-glow" data-trace-ink pathLength="1" strokeDasharray="1 1" strokeDashoffset="1" />
@@ -401,8 +429,9 @@ export function HomeMotion() {
             {tailLengths.map((length, index) => <path key={length} className={"trace-tail tail-" + index} visibility="hidden" />)}
           </g>
         ))}
-        {stages.map((id) => (
-          <g key={id} data-impact={id}>
+        {stops.map(({ id, stageIndex }, index) => (
+          <g key={id} data-impact={id} data-education-impact={stageIndex === educationIndex ? "" : undefined}
+            data-armed={index === firstEducationStop ? "yes" : undefined}>
             {(id === "work" || id === "skills") && <circle className="trace-marker-ring" />}
             <circle r="4" className="trace-checkpoint" />
             <circle r="13" className="impact-wash" />

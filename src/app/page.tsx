@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import {
-  ArrowDown, ArrowUpRight, Code2, Download, GraduationCap, MapPin, Terminal,
+  ArrowDown, ArrowUpRight, Code2, Download, MapPin,
 } from "lucide-react";
 import { ContactForm } from "@/components/contact-form";
 import { ContactLinks } from "@/components/contact-links";
@@ -79,31 +79,27 @@ export default function Home() {
             <SkillsOrbit />
           </RevealSection>
 
-          <RevealSection id="experience" inlinePoint>
-            <div className="section-title" data-stage-piece>
-              <h2 id="experience-title">Experience &amp; education</h2>
+          <RevealSection id="experience" className="education-section" inlinePoint>
+            <div className="education-heading" data-stage-piece>
+              <h2 id="experience-title">Education</h2>
+              <div className="education-program">
+                <p className="education-degree">{education.degree}</p>
+                <p className="education-meta">{profile.university} <span>Expected {education.expectedGraduation}</span></p>
+              </div>
               <a className="text-link section-link" href={profile.cv} download>Download CV <Download size={16} aria-hidden="true" /></a>
             </div>
-            <div className="split-cards">
-              <article className="timeline-card glass-card" data-stage-piece>
-                <span className="tile-icon"><GraduationCap size={21} aria-hidden="true" /></span>
-                <p className="project-area">{education.semester}</p>
-                <h3>{profile.university}</h3>
-                <p>{education.degree}</p>
-                <p className="timeline-date">{education.dates}</p>
-                <ul className="chips" aria-label="Selected coursework">
-                  {education.coursework.map((course) => <li key={course}>{course}</li>)}
-                </ul>
-              </article>
-              <div className="trace-gap"><TracePoint id="experience" /></div>
-              <article className="timeline-card glass-card" data-stage-piece>
-                <span className="tile-icon"><Terminal size={20} aria-hidden="true" /></span>
-                <p className="project-area">Software engineering projects</p>
-                <h3>Backend, desktop &amp; simulation</h3>
-                <p>Built a Flask university portal, a layered JavaFX transit application, and a C++ maritime simulator. These projects gave me practice with database design, access control, and graph algorithms.</p>
-                <a className="text-link" href="#work">Explore the projects <ArrowUpRight size={16} aria-hidden="true" /></a>
-              </article>
-            </div>
+            <ol className="education-timeline">
+              {education.years.map(({ year, title, topics }) => (
+                <li className="education-entry" key={year} data-education-entry={`education-${year}`}>
+                  <TracePoint id={`education-${year}`} />
+                  <time className="education-year" dateTime={String(year)}>{year}</time>
+                  <article className="education-card glass-card">
+                    <h3>{title}</h3>
+                    {topics.map((topic) => <p key={topic}>{topic}</p>)}
+                  </article>
+                </li>
+              ))}
+            </ol>
           </RevealSection>
 
           <RevealSection id="services" inlinePoint>

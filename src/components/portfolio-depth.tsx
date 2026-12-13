@@ -26,7 +26,7 @@ export function PortfolioDepth() {
   return (
     <div className="portfolio-depth" aria-hidden="true">
       <canvas ref={canvas} />
-      <noscript><div className="sculpture-poster" /></noscript>
+      <noscript><div className="particle-poster" /></noscript>
     </div>
   );
 }

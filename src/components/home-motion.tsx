@@ -10,6 +10,7 @@ const workIndex = stages.indexOf("work");
 const tailLengths = [190, 112, 44];
 const sparkAngles = [0, 34, 82, 124, 170, 211, 252, 301, 334];
 const projectVisibleRatio = .38;
+const readingLine = .68;
 type Point = { x: number; y: number };
 type CardBounds = { left: number; right: number; top: number; bottom: number };
 type Impact = { y: number; distance: number };
@@ -121,9 +122,6 @@ export function HomeMotion() {
     if (staticMotion) delete root.dataset.journey;
     const gated = !staticMotion && Boolean(root.dataset.journey);
     root.dataset.motion = staticMotion ? "off" : "on";
-    if (!wrapper.dataset.sculptureStep) {
-      wrapper.dataset.sculptureStep = String(stages.indexOf(window.location.hash.slice(1)) + 1);
-    }
     wrapper.dataset.journeyReady = "yes";
     trail.dataset.ready = "no";
     head.style.visibility = "hidden";
@@ -165,6 +163,7 @@ export function HomeMotion() {
 
     function paint() {
       if (!segments.length) return;
+      const readingY = staticMotion ? window.scrollY + window.innerHeight * readingLine - documentTop : Infinity;
       let sculptureStep = 0;
       let activeIndex = segments.length - 1;
       segments.forEach((segment, index) => {
@@ -177,7 +176,7 @@ export function HomeMotion() {
         }
         if (distance >= segment.impact.distance - 0.01) {
           arrive(index);
-          sculptureStep = index + 1;
+          if (readingY >= segment.impact.y) sculptureStep = index + 1;
         }
         if (distance >= segment.offset && distance < segment.offset + segment.length) activeIndex = index;
         segment.tails.forEach((tail, tailIndex) => {
@@ -192,7 +191,7 @@ export function HomeMotion() {
           }
         });
       });
-      if (!staticMotion && wrapper.dataset.sculptureStep !== String(sculptureStep)) {
+      if (wrapper.dataset.sculptureStep !== String(sculptureStep)) {
         wrapper.dataset.sculptureStep = String(sculptureStep);
       }
       if (!staticMotion && distance > 0.1) {
@@ -237,7 +236,7 @@ export function HomeMotion() {
         return;
       }
       const scroll = window.scrollY;
-      const readingY = scroll + window.innerHeight * 0.68 - documentTop;
+      const readingY = scroll + window.innerHeight * readingLine - documentTop;
       const first = segments[0];
       const segment = segments.find((item) => readingY <= item.end.y) ?? segments[segments.length - 1];
       const progress = clamp((readingY - segment.start.y) / Math.max(1, segment.end.y - segment.start.y), 0, 1);

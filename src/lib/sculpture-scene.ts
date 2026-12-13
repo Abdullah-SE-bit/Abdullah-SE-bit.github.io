@@ -17,6 +17,7 @@ const finishes = [
 ];
 const duration = 1560;
 const count = 2650;
+const dispersedStage = 1;
 const motionQuery = "(prefers-reduced-motion: reduce)";
 const { clamp, lerp, smoothstep } = MathUtils;
 
@@ -60,22 +61,31 @@ function randomSeeded(seed: number) {
 
 function particleCloud() {
   const random = randomSeeded(941731);
+  const randomField = randomSeeded(870133);
   const kicks = new Float32Array(count * 3);
+  const field = new Float32Array(count * 3);
   const seeds = new Float32Array(count);
   const direction = new Vector3();
   for (let index = 0; index < count; index++) {
     direction.set(random() * 2 - 1, random() * 2 - 1, random() * 2 - 1).normalize()
       .multiplyScalar(.26 + random() ** 1.8 * .64).toArray(kicks, index * 3);
+    direction.set(randomField() * 2.2 - 1.1, randomField() * 2.2 - 1.1, randomField() * 2 - 1)
+      .toArray(field, index * 3);
     seeds[index] = random();
   }
   const geometry = new BufferGeometry();
   geometry.setAttribute("position", new Float32BufferAttribute(new Float32Array(count * 3), 3));
   geometry.setAttribute("destination", new Float32BufferAttribute(new Float32Array(count * 3), 3));
   geometry.setAttribute("kick", new Float32BufferAttribute(kicks, 3));
+  geometry.setAttribute("field", new Float32BufferAttribute(field, 3));
   geometry.setAttribute("seed", new Float32BufferAttribute(seeds, 1));
   const material = new ShaderMaterial({
     uniforms: {
       phase: { value: 0 },
+      time: { value: 0 },
+      fromField: { value: 0 },
+      toField: { value: 0 },
+      fieldThreshold: { value: 0.35 },
       pixelRatio: { value: 1 },
       fromColor: { value: new Color() },
       toColor: { value: new Color() },
@@ -85,9 +95,14 @@ function particleCloud() {
     depthWrite: false,
     vertexShader: `
       uniform float phase;
+      uniform float time;
+      uniform float fromField;
+      uniform float toField;
+      uniform float fieldThreshold;
       uniform float pixelRatio;
       attribute vec3 destination;
       attribute vec3 kick;
+      attribute vec3 field;
       attribute float seed;
       varying float glint;
       varying float visibility;
@@ -101,9 +116,17 @@ function particleCloud() {
         vec3 tangent = cross(radial, vec3(0.15, 1.0, 0.25));
         vec3 transformed = shape + (kick + radial * 0.35 + tangent * (0.20 + seed * 0.12)) * spread;
         vec4 view = modelViewMatrix * vec4(transformed, 1.0);
+        float looseness = mix(fromField, toField, pull);
+        float depth = 5.7 + field.z * 1.8;
+        vec2 drift = vec2(sin(time * 0.32 + seed * 15.0), cos(time * 0.26 + seed * 12.0));
+        vec2 dispersed = field.xy + drift * (0.02 + seed * 0.034);
+        vec2 lens = vec2(projectionMatrix[0][0], projectionMatrix[1][1]);
+        view.xyz = mix(view.xyz, vec3(dispersed * depth / lens, -depth), looseness);
         gl_Position = projectionMatrix * view;
         gl_PointSize = clamp((1.03 + 2.6 * pow(seed, 1.7)) * pixelRatio * (5.9 / -view.z), 0.9, 5.0);
         visibility = smoothstep(0.025 + stagger, 0.25 + stagger, phase) * (1.0 - smoothstep(0.74, 1.0, phase));
+        float ambient = (0.1 + 0.16 * sin(time * 0.75 + seed * 20.0) + seed * 0.35) * smoothstep(fieldThreshold, 0.94, seed);
+        visibility = mix(visibility, ambient, looseness);
         glint = seed;
       }
     `,
@@ -178,7 +201,7 @@ export function mountSculpture(canvas: HTMLCanvasElement) {
   let settled = preferred;
 
   function readStage() {
-    return clamp(Number(page.dataset.sculptureStep || 0) || 0, 0, sculptureForms.length - 1);
+    return clamp(Number(page.dataset.sculptureStep) || dispersedStage, dispersedStage, sculptureForms.length - 1);
   }
 
   function shape(index: number) {
@@ -202,8 +225,8 @@ export function mountSculpture(canvas: HTMLCanvasElement) {
   }
 
   function startTransition(time: number) {
-    const source = shape(settled);
-    const destination = shape(preferred);
+    const source = shape(settled === dispersedStage ? preferred : settled);
+    const destination = shape(preferred === dispersedStage ? settled : preferred);
     for (const [attribute, samples] of [["position", source.samples], ["destination", destination.samples]] as const) {
       const buffer = particles.geometry.getAttribute(attribute) as Float32BufferAttribute;
       buffer.copyArray(samples);
@@ -211,6 +234,8 @@ export function mountSculpture(canvas: HTMLCanvasElement) {
     }
     particles.material.uniforms.fromColor.value.setHex(finishes[settled]);
     particles.material.uniforms.toColor.value.setHex(finishes[preferred]);
+    particles.material.uniforms.fromField.value = Number(settled === dispersedStage);
+    particles.material.uniforms.toField.value = Number(preferred === dispersedStage);
     transition = { from: settled, to: preferred, started: time };
   }
 
@@ -232,17 +257,33 @@ export function mountSculpture(canvas: HTMLCanvasElement) {
 
     for (const { mesh } of meshes.values()) mesh.visible = false;
     const phase = transition ? clamp((time - transition.started) / duration, 0, 1) : 0;
-    particles.visible = Boolean(transition);
+    const dispersed = settled === dispersedStage;
+    const uniforms = particles.material.uniforms;
+    uniforms.time.value = elapsed;
+    particles.visible = Boolean(transition) || dispersed;
     if (transition) {
-      const outgoing = shape(transition.from);
-      const incoming = shape(transition.to);
-      outgoing.density.value = 1 - smoothstep(phase, .01, .33);
-      incoming.density.value = smoothstep(phase, .66, .995);
-      outgoing.mesh.visible = outgoing.density.value > 0;
-      incoming.mesh.visible = incoming.density.value > 0;
-      particles.material.uniforms.phase.value = phase;
-      const state = phase < .33 ? "fracture" : phase < .66 ? "particles" : "assemble";
+      if (!dispersed) {
+        const outgoing = shape(transition.from);
+        outgoing.density.value = 1 - smoothstep(phase, .01, .33);
+        outgoing.mesh.visible = outgoing.density.value > 0;
+      }
+      if (transition.to !== dispersedStage) {
+        const incoming = shape(transition.to);
+        incoming.density.value = smoothstep(phase, .66, .995);
+        incoming.mesh.visible = incoming.density.value > 0;
+      }
+      uniforms.phase.value = phase;
+      const state = !dispersed && phase < .33 ? "fracture" : phase < .66 || transition.to === dispersedStage ? "particles" : "assemble";
       if (layer.dataset.sculpturePhase !== state) layer.dataset.sculpturePhase = state;
+    } else if (dispersed) {
+      uniforms.phase.value = 0;
+      uniforms.fromField.value = uniforms.toField.value = 1;
+      uniforms.fromColor.value.setHex(finishes[dispersedStage]);
+      uniforms.toColor.value.copy(uniforms.fromColor.value);
+      if (layer.dataset.sculpturePhase !== "dispersed") {
+        layer.dataset.sculpturePhase = "dispersed";
+        delete layer.dataset.sculptureForm;
+      }
     } else {
       const solid = shape(settled);
       solid.mesh.visible = true;
@@ -288,6 +329,7 @@ export function mountSculpture(canvas: HTMLCanvasElement) {
     renderer.setPixelRatio(pixelRatio);
     renderer.setSize(width, height, false);
     particles.material.uniforms.pixelRatio.value = pixelRatio;
+    particles.material.uniforms.fieldThreshold.value = width < 760 ? .74 : .35;
     render(motionAllowed());
   }
 

@@ -78,10 +78,27 @@ main:focus { outline: none; }
 }
 .portfolio-depth canvas { display: block; width: 100%; height: 100%; opacity: .83; }
 .portfolio-depth[data-sculpture-phase="unavailable"] canvas { visibility: hidden; }
-.portfolio-depth[data-sculpture-phase="unavailable"]::before,
-.sculpture-poster {
+.portfolio-depth[data-sculpture-phase="unavailable"]::before {
   content: "";
   position: absolute;
+  pointer-events: none;
+}
+:is([data-portfolio]:not([data-sculpture-step]), [data-sculpture-step="0"], [data-sculpture-step="1"])
+  > .portfolio-depth[data-sculpture-phase="unavailable"]::before,
+.particle-poster {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  box-shadow: 6vw 19vh 1px #ffb8de8a, 17vw 68vh 0 #ffc4888c, 25vw 35vh 1px #ceafff9e,
+    12vw 88vh 1px #ceafffbe, 23vw 81vh 0 #f88dc67e, 41vw 24vh 1px #ffc6e9c0,
+    46vw 62vh 1px #f88dc67e, 34vw 94vh 0 #e6b9ff73, 54vw 42vh 0 #ffc48894,
+    57vw 13vh 1px #ceafff8a, 61vw 82vh 1px #ffc6e9a6, 69vw 33vh 1px #f88dc6a0,
+    77vw 9vh 0 #ffc48893, 79vw 72vh 1px #ceafff98, 86vw 47vh 1px #ffb8dea1,
+    89vw 91vh 0 #ceafffac, 94vw 25vh 1px #ffc488b0, 96vw 65vh 0 #ffc6e98f;
+}
+[data-sculpture-step]:not([data-sculpture-step="0"], [data-sculpture-step="1"])
+  > .portfolio-depth[data-sculpture-phase="unavailable"]::before {
   inset: 0;
   background: url("/mathematical-sculpture-poster.png") right center / min(72vw, 74vh) auto no-repeat;
   opacity: .64;
@@ -141,17 +158,6 @@ main:focus { outline: none; }
 }
 .hero-location svg { color: var(--peach); }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 13px; margin-top: 30px; }
-.portrait {
-  position: relative;
-  aspect-ratio: 1.03;
-  min-width: 0;
-  min-height: 360px;
-  border: 1px solid var(--border);
-  border-radius: 19px;
-  background: var(--surface-dark);
-  box-shadow: 0 26px 85px #10061765;
-}
-.portrait img { object-fit: cover; object-position: 50% 26%; border-radius: inherit; }
 .hero-trace-origin { position: absolute; bottom: -2px; right: 13%; width: 1px; height: 1px; pointer-events: none; }
 
 [data-journey="opening"] .hero,
@@ -589,7 +595,6 @@ html[data-journey]:has([data-portfolio]):not(:has(#contact[data-arrival])) .site
 @media (max-width: 1050px) {
   .shell { width: min(100% - 72px, 1240px); }
   .hero h1 { font-size: clamp(2.6rem, 5.7vw, 5.75rem); }
-  .portrait { min-height: 330px; }
   .motion-toggle { right: 36px; }
 }
 
@@ -612,8 +617,6 @@ html[data-journey]:has([data-portfolio]):not(:has(#contact[data-arrival])) .site
   .hero-actions { margin-top: 21px; gap: 8px; }
   .hero-actions .button { font-size: .86rem; padding-inline: 11px; gap: 6px; }
   .hero-actions .button svg { width: 15px; }
-  .portrait { min-height: 0; max-height: 450px; aspect-ratio: 1.13; border-radius: 15px; }
-  .portrait img { object-position: 50% 28%; }
   .hero-trace-origin { left: 23%; right: auto; }
   .section { padding-block: 41px 26px; }
   .work-section { padding-top: 34px; }

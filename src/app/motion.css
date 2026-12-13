@@ -74,12 +74,12 @@ html[data-journey="active"]:has([data-stage="hero"]:not([data-arrival])) .site-h
   to { opacity: 1; transform: none; clip-path: inset(-9px); }
 }
 @keyframes portrait-entrance {
-  from { opacity: 0; transform: translateX(36px) scale(.93); clip-path: inset(0 0 0 94% round 19px); }
+  from { opacity: 0; transform: translate3d(28px, 18px, 0) scale(.97); }
   55% { opacity: 1; }
-  to { opacity: 1; transform: none; clip-path: inset(0 round 19px); }
+  to { opacity: 1; transform: none; }
 }
 @keyframes portrait-depth {
-  from { scale: 1.16; }
+  from { scale: 1.06; }
   to { scale: 1; }
 }
 @keyframes header-entrance {

@@ -43,12 +43,10 @@ export default function Home() {
                 </div>
               </div>
               <div className="trace-gap hero-gap"><TracePoint id="hero" /></div>
-              <figure className="portrait glass-card">
-                <div className="portrait-image">
-                  <Image src={portrait} alt="Portrait of Muhammad Abdullah Adnan" fill preload
-                    sizes="(max-width: 760px) 84vw, (max-width: 1300px) 36vw, 490px"
-                    placeholder="blur" quality={85} />
-                </div>
+              <figure className="portrait">
+                <Image src={portrait} alt="Portrait of Muhammad Abdullah Adnan" preload
+                  sizes="(max-width: 760px) min(90vw, 480px), (max-width: 1440px) 45vw, 620px"
+                  quality={85} />
               </figure>
             </div>
           </section>

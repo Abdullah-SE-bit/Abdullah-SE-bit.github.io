@@ -11,9 +11,9 @@ export const profile = {
   linkedin: "https://www.linkedin.com/in/abdullah-adnan-660bb1350",
   cv: "/Muhammad-Abdullah-Adnan-CV.pdf",
   summary:
-    "I’m a software engineering student in Islamabad. I build backend and full-stack projects with Java, Python, Flask, and SQL, and enjoy working on the algorithms and data models behind the interface.",
+    "I’m a software engineering student at FAST-NUCES Islamabad building full-stack applications for startup ideas. My current projects bring agentic AI workflows, retrieval-augmented generation (RAG), and model fine-tuning into end-to-end products.",
   aspirations:
-    "I’m looking for a backend internship where I can learn from experienced engineers and contribute to software people use. I want to deepen my experience with maintainable services, databases, and production engineering practices.",
+    "My goal is to become an applied AI engineer, with a focus on multi-agent systems and how agents coordinate across workflows. I’m looking for an internship in applied AI engineering or AI product development, where I can build, evaluate, and ship AI features.",
 };
 
 export const education = {

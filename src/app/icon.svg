@@ -2,21 +2,21 @@
   <title>Abdullah Adnan monogram</title>
   <defs>
     <linearGradient id="metal" x1="18%" y1="0%" x2="80%" y2="100%">
-      <stop stop-color="#fff3c7"/>
-      <stop offset=".38" stop-color="#ffc488"/>
-      <stop offset=".69" stop-color="#ff78bd"/>
-      <stop offset="1" stop-color="#9e66f4"/>
+      <stop stop-color="#ffebe0"/>
+      <stop offset=".38" stop-color="#d8c6bd"/>
+      <stop offset=".69" stop-color="#b5b5b5"/>
+      <stop offset="1" stop-color="#777"/>
     </linearGradient>
     <radialGradient id="halo">
-      <stop stop-color="#783866"/>
-      <stop offset="1" stop-color="#1c102a"/>
+      <stop stop-color="#353231"/>
+      <stop offset="1" stop-color="#121212"/>
     </radialGradient>
   </defs>
   <rect width="80" height="80" rx="17" fill="url(#halo)"/>
   <g transform="translate(2 6)">
     <path d="M31.5 7H41L45.8 10.5 69 62.5H57L52.4 58.7 47.3 47H28.4L21.5 62.5H6.5Z M38 22.5 33 37.5H44.6Z"
-      fill="url(#metal)" fill-rule="evenodd" stroke="#ffe6d2" stroke-opacity=".65" stroke-width=".7" stroke-linejoin="round"/>
-    <path d="M31.5 7H41L45.8 10.5H35.8L13.8 59.7 6.5 62.5Z M33 37.5H44.6L46.5 41.8H30.9Z" fill="#fff3e0" opacity=".53"/>
-    <path d="M45.8 10.5 69 62.5H62.5L42.2 15.6Z M30.1 43.2H45.6L47.3 47H28.4Z" fill="#5d237b" opacity=".41"/>
+      fill="url(#metal)" fill-rule="evenodd" stroke="#ffebe0" stroke-opacity=".65" stroke-width=".7" stroke-linejoin="round"/>
+    <path d="M31.5 7H41L45.8 10.5H35.8L13.8 59.7 6.5 62.5Z M33 37.5H44.6L46.5 41.8H30.9Z" fill="#ffebe0" opacity=".53"/>
+    <path d="M45.8 10.5 69 62.5H62.5L42.2 15.6Z M30.1 43.2H45.6L47.3 47H28.4Z" fill="#292929" opacity=".41"/>
   </g>
 </svg>

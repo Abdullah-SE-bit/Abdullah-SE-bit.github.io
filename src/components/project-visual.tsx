@@ -25,7 +25,7 @@ export function ProjectVisual({ slug, label }: { slug: ProjectSlug; label: strin
       <EngineeringDiagram slug={slug} />
       {slug === "bogo" && (
         <svg viewBox="0 0 560 310" className="map-visual" aria-hidden="true">
-          <g className="bogo-streets" fill="none" stroke="#97546b" strokeWidth="18" opacity=".62">
+          <g className="bogo-streets" fill="none" stroke="#696969" strokeWidth="18" opacity=".62">
             <path d="M-25 223C152 195 193 207 288 154S417 79 585 98M9 52C109 97 96 162 128 209S216 270 269 331M303-12C316 53 269 75 276 132S351 159 373 211 372 269 420 325M-15 280C150 270 235 239 326 259S440 288 591 241M421-18C415 59 464 118 504 114S564 122 584 141" />
           </g>
           <g fill="none" stroke="currentColor" strokeWidth="2" opacity=".27" strokeDasharray="5 7">

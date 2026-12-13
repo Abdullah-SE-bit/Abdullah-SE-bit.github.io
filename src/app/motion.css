@@ -16,18 +16,18 @@
   aspect-ratio: 1;
   translate: -50% -50%;
   border-radius: 50%;
-  background: radial-gradient(circle, #ad4a866b, transparent 61%);
+  background: radial-gradient(circle, #b8b8b835, transparent 61%);
 }
 .intro-lockup { isolation: isolate; }
 .intro-orbit i {
   position: absolute;
   inset: 11%;
-  border: 1px solid #ff91ce64;
+  border: 1px solid #b8b8b85c;
   border-radius: 50%;
 }
-.intro-orbit i:nth-child(2) { inset: 20%; border-style: dashed; border-color: #d7afff5c; }
-.intro-orbit i:nth-child(3) { inset: 31%; border-color: #ffc48879; }
-.intro-mark { filter: drop-shadow(0 0 7px #ffc3e3a8) drop-shadow(0 0 26px #ff5db5a0); }
+.intro-orbit i:nth-child(2) { inset: 20%; border-style: dashed; }
+.intro-orbit i:nth-child(3) { inset: 31%; border-color: #ffebe074; }
+.intro-mark { filter: drop-shadow(0 0 7px #ffebe096) drop-shadow(0 0 26px #ffebe052); }
 [data-intro="playing"] .intro-orbit { animation: intro-orbit 2.14s var(--ease) both; }
 [data-intro="playing"] .intro-mark { animation: intro-mark .76s .78s var(--ease) both; }
 [data-intro="playing"] [data-intro-stroke] { animation: brand-ignition .91s var(--ease) both; }
@@ -90,7 +90,6 @@ html[data-journey="active"]:has([data-stage="hero"]:not([data-arrival])) .site-h
 .reveal-section {
   --stage-side: 50%;
   --stage-x: 24px;
-  --stage-glow: #9c4a41;
   isolation: isolate;
 }
 .stage-content { position: relative; }
@@ -102,14 +101,9 @@ html[data-journey="active"]:has([data-stage="hero"]:not([data-arrival])) .site-h
   overflow: hidden;
   pointer-events: none;
   opacity: .38;
-  background: radial-gradient(ellipse at var(--stage-side) 13%, var(--stage-glow), transparent 67%);
+  background: radial-gradient(ellipse at var(--stage-side) 13%, #626262, transparent 67%);
   mask-image: radial-gradient(ellipse at var(--stage-side) 19%, #000 2%, #000d 20%, transparent 72%);
 }
-#about { --stage-glow: #7351a8; }
-#skills { --stage-glow: #657c39; }
-#experience { --stage-glow: #9d4786; }
-#services { --stage-glow: #437460; }
-#contact { --stage-glow: #a05a43; }
 [data-journey] .reveal-section:not([data-arrival]) > :is(.stage-content, .stage-light) { opacity: 0; pointer-events: none; }
 [data-journey] .reveal-section[data-arrival="animated"] > .stage-light { animation: stage-illumination 1.23s .04s var(--ease) both; }
 [data-journey] .reveal-section[data-arrival="animated"] > .stage-content { animation: stage-entrance .91s .15s var(--ease) both; }
@@ -202,8 +196,8 @@ html[data-journey="active"]:has([data-stage="hero"]:not([data-arrival])) .site-h
   content: "";
   inset: -1px;
   border-radius: inherit;
-  border: 1px solid var(--project-accent);
-  background: linear-gradient(115deg, transparent 22%, color-mix(in srgb, var(--project-accent) 17%, transparent) 48%, transparent 68%);
+  border: 1px solid var(--line);
+  background: linear-gradient(115deg, transparent 22%, color-mix(in srgb, var(--line) 17%, transparent) 48%, transparent 68%);
   background-size: 250% 100%;
   animation: project-rim 1.16s var(--card-delay, .18s) var(--ease) both;
   pointer-events: none;
@@ -285,7 +279,7 @@ html[data-journey="active"]:has([data-stage="hero"]:not([data-arrival])) .site-h
 [data-journey] [data-project-arrival="animated"] .portal-system { animation: portal-assemble .65s 1.22s var(--ease) both; }
 @keyframes portal-assemble {
   from { opacity: 0; transform: perspective(420px) translateY(21px) rotateX(19deg) scale(.86); box-shadow: 0 0 0 transparent; }
-  62% { opacity: 1; box-shadow: 0 0 22px #ddfa7948; }
+  62% { opacity: 1; box-shadow: 0 0 22px #bcbcbc48; }
   to { opacity: 1; transform: none; box-shadow: 0 0 0 transparent; }
 }
 @keyframes connector-draw {

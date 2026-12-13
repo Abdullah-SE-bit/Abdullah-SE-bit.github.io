@@ -74,8 +74,7 @@ main:focus { outline: none; }
   display: block;
   width: 100%;
   height: 100%;
-  opacity: .62;
-  filter: grayscale(1) contrast(1.15) brightness(.75);
+  opacity: .8;
 }
 .portfolio-depth[data-sculpture-phase="unavailable"] canvas { visibility: hidden; }
 .portfolio-depth[data-sculpture-phase="unavailable"]::before {
@@ -104,7 +103,7 @@ main:focus { outline: none; }
   inset: 0;
   background: url("/mathematical-sculpture-poster.png") right center / min(72vw, 74vh) auto no-repeat;
   opacity: .64;
-  filter: grayscale(1) brightness(.73);
+  filter: grayscale(1) sepia(.36) saturate(1.45) hue-rotate(332deg) brightness(.93);
 }
 .hero-stage {
   min-height: calc(100svh - var(--header-height));

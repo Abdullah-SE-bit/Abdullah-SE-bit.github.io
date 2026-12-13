@@ -1,6 +1,6 @@
 import {
-  ACESFilmicToneMapping, AdditiveBlending, BufferGeometry, Color, DirectionalLight, Float32BufferAttribute,
-  Group, HemisphereLight, MathUtils, Mesh, MeshStandardMaterial, PerspectiveCamera, PMREMGenerator,
+  AdditiveBlending, BufferGeometry, Color, DirectionalLight, Float32BufferAttribute,
+  Group, HemisphereLight, MathUtils, Mesh, MeshStandardMaterial, NeutralToneMapping, PerspectiveCamera, PMREMGenerator,
   Points, Scene, ShaderMaterial, Vector3, WebGLRenderer,
 } from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
@@ -12,16 +12,13 @@ const views = [
   { x: .22, y: .58, tilt: -.37 }, { x: .79, y: .55, tilt: .13 }, { x: .27, y: .51, tilt: -.49 },
   { x: .75, y: .56, tilt: .31 }, { x: .57, y: .45, tilt: -.15 },
 ];
-const finishes = [
-  0xf68dbf, 0xff74b0, 0xffb280, 0xba90ff, 0xd6ee76, 0xe88ac5, 0x8fe3ba, 0xffb58b,
-];
 const duration = 1560;
 const count = 2650;
 const dispersedStage = 1;
 const motionQuery = "(prefers-reduced-motion: reduce)";
 const { clamp, lerp, smoothstep } = MathUtils;
 
-function sculptureSurface(color: number) {
+function sculptureSurface(color: Color) {
   const density = { value: 1 };
   const material = new MeshStandardMaterial({
     color,
@@ -142,7 +139,7 @@ function particleCloud() {
         if (distanceToCenter > 0.5) discard;
         float falloff = (1.0 - smoothstep(0.13, 0.5, distanceToCenter));
         vec3 pigment = mix(fromColor, toColor, smoothstep(0.28, 0.82, phase));
-        vec3 color = mix(pigment, vec3(1.0, 0.85, 0.74), pow(glint, 2.5));
+        vec3 color = mix(pigment, vec3(1.0, 0.94, 0.9), pow(glint, 2.5));
         gl_FragColor = vec4(color, falloff * visibility * (0.32 + 0.48 * glint));
         #include <colorspace_fragment>
       }
@@ -154,8 +151,8 @@ function particleCloud() {
   return points;
 }
 
-function spotlight(scene: Scene, color: number, intensity: number, x: number, y: number, z: number) {
-  const light = new DirectionalLight(color, intensity);
+function spotlight(scene: Scene, intensity: number, x: number, y: number, z: number) {
+  const light = new DirectionalLight(0xffefe5, intensity);
   light.position.set(x, y, z);
   scene.add(light);
 }
@@ -166,11 +163,14 @@ export function mountSculpture(canvas: HTMLCanvasElement) {
   const layer = canvas.parentElement!;
   const page = canvas.closest<HTMLElement>("[data-portfolio]")!;
   const root = document.documentElement;
+  const palette = getComputedStyle(page);
+  const sculptureColor = new Color(palette.getPropertyValue("--peach").trim());
+  const ambientParticleColor = new Color(palette.getPropertyValue("--text").trim());
   const preference = matchMedia(motionQuery);
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "low-power" });
   renderer.setClearColor(0, 0);
-  renderer.toneMapping = ACESFilmicToneMapping;
-  renderer.toneMappingExposure = .86;
+  renderer.toneMapping = NeutralToneMapping;
+  renderer.toneMappingExposure = .78;
   const scene = new Scene();
   const camera = new PerspectiveCamera(36, 1, .1, 30);
   camera.position.z = 5.7;
@@ -182,10 +182,10 @@ export function mountSculpture(canvas: HTMLCanvasElement) {
   scene.environment = lighting.texture;
   studio.dispose();
   generator.dispose();
-  scene.add(new HemisphereLight(0xffe8f4, 0x652b5f, 1.14));
-  spotlight(scene, 0xffead2, 2.0, -3, 5, 4);
-  spotlight(scene, 0xfaa8ff, 2.45, 5, 1, -4);
-  spotlight(scene, 0xbd8bff, 1.2, -3, -3, 1);
+  scene.add(new HemisphereLight(0xffffff, 0x777777, 1.14));
+  spotlight(scene, 2.0, -3, 5, 4);
+  spotlight(scene, 2.45, 5, 1, -4);
+  spotlight(scene, 1.2, -3, -3, 1);
 
   const meshes = new Map<number, { mesh: Mesh; density: { value: number }; samples: Float32Array }>();
   const particles = particleCloud();
@@ -207,7 +207,7 @@ export function mountSculpture(canvas: HTMLCanvasElement) {
   function shape(index: number) {
     const existing = meshes.get(index);
     if (existing) return existing;
-    const surface = sculptureSurface(finishes[index]);
+    const surface = sculptureSurface(sculptureColor);
     const geometry = makeSculpture(index);
     const mesh = new Mesh(geometry, surface.material);
     const sampler = new MeshSurfaceSampler(mesh).build();
@@ -232,8 +232,8 @@ export function mountSculpture(canvas: HTMLCanvasElement) {
       buffer.copyArray(samples);
       buffer.needsUpdate = true;
     }
-    particles.material.uniforms.fromColor.value.setHex(finishes[settled]);
-    particles.material.uniforms.toColor.value.setHex(finishes[preferred]);
+    particles.material.uniforms.fromColor.value.copy(settled === dispersedStage ? ambientParticleColor : sculptureColor);
+    particles.material.uniforms.toColor.value.copy(preferred === dispersedStage ? ambientParticleColor : sculptureColor);
     particles.material.uniforms.fromField.value = Number(settled === dispersedStage);
     particles.material.uniforms.toField.value = Number(preferred === dispersedStage);
     transition = { from: settled, to: preferred, started: time };
@@ -278,8 +278,8 @@ export function mountSculpture(canvas: HTMLCanvasElement) {
     } else if (dispersed) {
       uniforms.phase.value = 0;
       uniforms.fromField.value = uniforms.toField.value = 1;
-      uniforms.fromColor.value.setHex(finishes[dispersedStage]);
-      uniforms.toColor.value.copy(uniforms.fromColor.value);
+      uniforms.fromColor.value.copy(ambientParticleColor);
+      uniforms.toColor.value.copy(ambientParticleColor);
       if (layer.dataset.sculpturePhase !== "dispersed") {
         layer.dataset.sculpturePhase = "dispersed";
         delete layer.dataset.sculptureForm;

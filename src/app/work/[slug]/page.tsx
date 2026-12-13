@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Github } from "lucide-react";
@@ -41,12 +42,17 @@ export default async function CaseStudy({ params }: Props) {
           <p className="project-area">{project.area}</p>
           <h1>{project.name}</h1>
           <p>{project.summary}</p>
-          <div className="case-actions">
-            <a className="button button-primary" href={project.repo}>
-              <Github size={18} aria-hidden="true" /> View source code <ArrowUpRight size={16} aria-hidden="true" />
-            </a>
-            <span className="timeline-date">{project.dates}</span>
-          </div>
+          {(project.repo || project.dates || project.teammates) && (
+            <div className="case-actions">
+              {project.repo && (
+                <a className="button button-primary" href={project.repo}>
+                  <Github size={18} aria-hidden="true" /> View source code <ArrowUpRight size={16} aria-hidden="true" />
+                </a>
+              )}
+              {project.dates && <span className="timeline-date">{project.dates}</span>}
+              {project.teammates && <span className="timeline-date">Built with {project.teammates.join(" and ")}</span>}
+            </div>
+          )}
         </div>
         <div className="case-visual"><ProjectVisual slug={project.slug} label={project.diagramLabel} /></div>
         <div className="case-body">
@@ -56,11 +62,24 @@ export default async function CaseStudy({ params }: Props) {
           </aside>
           <div className="case-prose">
             <section><h2>The problem</h2><p>{project.context}</p></section>
-            <section><h2>What I built</h2><ul>{project.contribution.map((entry) => <li key={entry}>{entry}</li>)}</ul></section>
+            <section><h2>{project.designCase ? "Designed workflows" : "What I built"}</h2><ul>{project.contribution.map((entry) => <li key={entry}>{entry}</li>)}</ul></section>
             <section><h2>Engineering decision</h2><p>{project.decision}</p></section>
-            <section><h2>Result</h2><p>{project.result}</p></section>
+            <section><h2>{project.designCase ? "Design outcome" : "Result"}</h2><p>{project.result}</p></section>
           </div>
         </div>
+        {project.screenshots && (
+          <section className="case-gallery" aria-labelledby="case-gallery-title">
+            <h2 id="case-gallery-title">Demo captures</h2>
+            <div className="case-gallery-grid">
+              {project.screenshots.map(({ src, alt, caption }) => (
+                <figure className="glass-card" key={src}>
+                  <Image src={src} alt={alt} width={960} height={540} sizes="(max-width: 880px) 90vw, 50vw" />
+                  <figcaption>{caption}</figcaption>
+                </figure>
+              ))}
+            </div>
+          </section>
+        )}
         <div className="case-bottom">
           <Link href="/#contact" className="text-link">Get in touch <ArrowUpRight size={17} aria-hidden="true" /></Link>
           <Link href={"/work/" + next.slug} className="next-project">

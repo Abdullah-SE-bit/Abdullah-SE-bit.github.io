@@ -52,14 +52,21 @@ export const opportunities = [
   },
 ];
 
+export type ProjectSlug =
+  | "fleetpulse-ai" | "sabaq-ai" | "idea-validator" | "cat-connect"
+  | "bogo" | "ocean-route-navigation" | "flake";
+
 type Project = {
-  slug: "bogo" | "ocean-route-navigation" | "flake";
+  slug: ProjectSlug;
   name: string;
   area: string;
-  dates: string;
+  dates?: string;
   summary: string;
   stack: string[];
-  repo: string;
+  repo?: string;
+  teammates?: string[];
+  designCase?: boolean;
+  screenshots?: { src: string; alt: string; caption: string }[];
   diagramLabel: string;
   context: string;
   contribution: string[];
@@ -68,6 +75,52 @@ type Project = {
 };
 
 export const projects: Project[] = [
+  {
+    slug: "fleetpulse-ai",
+    name: "FleetPulse AI",
+    area: "Predictive maintenance & optimization",
+    summary: "Estimates turbofan remaining useful life from simulated sensor data and uses those predictions to schedule maintenance.",
+    stack: ["Python", "Streamlit", "XGBoost", "SHAP", "Genetic algorithms"],
+    teammates: ["Taha Sohail", "Muhammad Shaheer"],
+    screenshots: [
+      {
+        src: "/project-media/fleetpulse-ai/engine-explorer.png",
+        alt: "FleetPulse Engine Explorer with a 3D turbofan cutaway and a simulated sensor telemetry replay.",
+        caption: "Engine Explorer replays simulated telemetry alongside a 3D turbofan cutaway.",
+      },
+      {
+        src: "/project-media/fleetpulse-ai/maintenance-planner.png",
+        alt: "FleetPulse Maintenance Planner displaying a demo job schedule across a 3D timeline.",
+        caption: "Maintenance Planner compares Earliest Due Date and the genetic algorithm on the same jobs.",
+      },
+    ],
+    diagramLabel: "FleetPulse workflow showing a 30-cycle telemetry window and 96 extracted features feeding a remaining useful life estimate.",
+    context: "NASA’s C-MAPSS benchmark contains simulated turbofan run-to-failure trajectories. FleetPulse uses those trajectories to estimate how many cycles an engine has left and to test scheduling policies before maintenance deadlines.",
+    contribution: [
+      "Led data validation, feature engineering, model artifact infrastructure, and inference architecture.",
+      "Built an engine-disjoint pipeline using past-only 30-cycle windows. The latest reading, mean, standard deviation, and slope across 24 channels yield 96 features.",
+      "Extended XGBoost inference across FD001–FD004 using operating-condition assignment and condition-specific sensor normalization. Added schema and model-artifact integrity checks.",
+    ],
+    decision: "Split by engine and use only past readings so the benchmark reflects prediction on unseen engines. SHAP shows which features influence a prediction. A separate scheduling simulation compares a genetic algorithm with Earliest Due Date.",
+    result: "On held-out FD001 engines, the MLP achieved 18.16 cycles MAE and XGBoost achieved 24.17 cycles RMSE. Across 90 paired scheduling simulations, the genetic algorithm reduced weighted tardiness in 30 and tied Earliest Due Date in 60.",
+  },
+  {
+    slug: "sabaq-ai",
+    name: "Sabaq AI",
+    area: "Curriculum-grounded AI tutoring",
+    summary: "A study companion for Pakistani students that answers textbook questions with checkable sources and turns course material into practice.",
+    stack: ["Next.js", "TypeScript", "Supabase", "pgvector", "Gemini", "RAG"],
+    teammates: ["Taha Sohail", "Muhammad Shaheer"],
+    diagramLabel: "Sabaq AI tutoring workflow from curriculum material through hybrid retrieval to a cited answer or a request for stronger evidence.",
+    context: "For Pakistani board students, an answer has to fit the textbook and syllabus they are assessed on. Sabaq AI brings textbook chapters and past papers into a single study flow with grounded Q&A, quizzes, and progress tracking.",
+    contribution: [
+      "Contributed to the grounded Doubts workflow, including recovery when the primary generation provider returns a transient failure.",
+      "Added a bounded provider fallback and a sources-only view when both answer providers fail and suitable passages are available.",
+      "Audited Class 9 question handling and source-PDF behavior to check how students reach and verify textbook evidence.",
+    ],
+    decision: "Filter retrieval by curriculum context and combine full-text hints with vector search. Validate citations against stored source passages so a student can inspect the evidence. When support is too weak, the tutor can explain the gap or surface relevant source material.",
+    result: "The team reached the final round of the Alkhidmat Bano Qabil AI Hackathon and presented the project to judges and industry professionals.",
+  },
   {
     slug: "bogo",
     name: "BOGO",
@@ -85,6 +138,39 @@ export const projects: Project[] = [
     ],
     decision: "Routing, interface logic, and SQL access live in distinct layers. The separation makes it easier to change how a route is computed or stored while keeping the controller’s responsibilities narrow. It adds interfaces between layers that have to stay aligned.",
     result: "BOGO brings route discovery and two role-specific workflows into one JavaFX desktop application. The source repository provides the implementation.",
+  },
+  {
+    slug: "idea-validator",
+    name: "Idea Validator",
+    area: "Multi-agent decision support",
+    summary: "A system design for discovering ideas that fit a builder’s skills and resources, then evaluating them against public evidence.",
+    stack: ["Multi-agent workflows", "RAG", "PostgreSQL", "Redis", "Docker", "Kubernetes"],
+    designCase: true,
+    diagramLabel: "Idea Validator decision flow connecting retrieved evidence and agent scores to a rule-based verdict and sensitivity checks.",
+    context: "An idea that fits a well-resourced team may be too large for a solo builder. The design uses each builder’s skills, available hours, team size, compute, and goals to put ideas in context.",
+    contribution: [
+      "Discover retrieves public evidence about trends and unmet needs, proposes ideas, and uses a skeptic and critic to challenge weak suggestions.",
+      "Validate evaluates demand, competition, differentiation, feasibility, risk, and learning value. Evidence IDs connect the scores to their supporting claims.",
+      "The verdict card explains the decision, shows what could change it, and supports comparing idea versions. The operations design includes run traces, budget approvals, and a container-based delivery pipeline.",
+    ],
+    decision: "Agents retrieve evidence and propose scores. A deterministic engine applies feasibility, risk, and duplicate-product gates, then weighs the six dimensions and checks how stable the result is as weights change.",
+    result: "The proposed workflow returns Go, Pivot, No-Go, or Insufficient Evidence with supporting sources and concrete next steps. The sensitivity check shows when a recommendation is borderline.",
+  },
+  {
+    slug: "cat-connect",
+    name: "CatConnect",
+    area: "Shelter operations & dashboards",
+    summary: "A dashboard-based platform that helps cat shelters manage intake, medical care, adoptions, fostering, and daily operations.",
+    stack: ["React", "Django REST Framework", "PostgreSQL", "Celery", "Redis", "Leaflet"],
+    diagramLabel: "CatConnect dashboard schematic showing shelter intake, medical care, adoption, and foster workflows.",
+    context: "Shelter staff, vets, and volunteers need a shared view of a cat’s records and care. CatConnect brings intake, medical histories, appointments, adoption, and fostering together with donations, lost-and-found reports, and operational analytics.",
+    contribution: [
+      "Worked on the vet onboarding and admin review flow, including approval, rejection, and re-review.",
+      "Refined cat registration, donation forms, and submission feedback in the React interface.",
+      "Connected the shelter workflows to a Django REST backend that stores records, handles role-based access, and supports scheduled work.",
+    ],
+    decision: "Keep the daily dashboard focused on current shelter activity and connect it to the same records used by intake, vet, and adoption workflows. Celery and Redis handle scheduled reminders and other background tasks.",
+    result: "Shelter teams can move from an operational overview into individual records and workflow pages, including intake, adoption applications, foster placements, and volunteer assignments.",
   },
   {
     slug: "ocean-route-navigation",

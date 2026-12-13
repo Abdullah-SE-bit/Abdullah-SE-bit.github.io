@@ -1,17 +1,29 @@
-import { BookOpen, BusFront, Database, GraduationCap, Ship, UsersRound } from "lucide-react";
-import { projects } from "@/content/portfolio";
+import {
+  Activity, BookOpen, BusFront, Database, GraduationCap, LayoutDashboard, ListChecks, Ship, UsersRound,
+} from "lucide-react";
+import type { ProjectSlug } from "@/content/portfolio";
+import { EngineeringDiagram } from "./engineering-diagram";
 
-type Slug = (typeof projects)[number]["slug"];
+const captions = {
+  "fleetpulse-ai": { icon: Activity, title: "Telemetry pipeline" },
+  "sabaq-ai": { icon: BookOpen, title: "Tutoring workflow" },
+  "idea-validator": { icon: ListChecks, title: "Decision workflow" },
+  "cat-connect": { icon: LayoutDashboard, title: "Dashboard schematic" },
+  bogo: { icon: BusFront, title: "Route schematic" },
+  "ocean-route-navigation": { icon: Ship, title: "Route schematic" },
+  flake: { icon: Database, title: "System diagram" },
+};
 const busRoute = "M61 241h61c15 0 23-8 28-21l22-49c4-8 10-11 18-11h53c12 0 20-8 28-18l19-20c7-8 15-12 29-12h64c14 0 20-4 29-13l32-29h56";
 const oceanRoute = "M131 127C172 142 168 192 215 209S300 225 319 170 382 127 415 110";
 
-export function ProjectVisual({ slug, label }: { slug: Slug; label: string }) {
+export function ProjectVisual({ slug, label }: { slug: ProjectSlug; label: string }) {
+  const { icon: Icon, title } = captions[slug];
   return (
     <div className={`project-visual visual-${slug}`} role="img" aria-label={label}>
       <span className="visual-caption">
-        {slug === "flake" ? <Database /> : slug === "bogo" ? <BusFront /> : <Ship />}
-        {slug === "flake" ? "System diagram" : "Route schematic"}
+        <Icon /> {title}
       </span>
+      <EngineeringDiagram slug={slug} />
       {slug === "bogo" && (
         <svg viewBox="0 0 560 310" className="map-visual" aria-hidden="true">
           <g className="bogo-streets" fill="none" stroke="#97546b" strokeWidth="18" opacity=".62">

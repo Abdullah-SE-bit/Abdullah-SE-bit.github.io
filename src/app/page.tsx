@@ -23,9 +23,6 @@ export const metadata: Metadata = {
   openGraph: { title: profile.name + " · Software Engineering", url: siteUrl ? "/" : undefined },
 };
 
-const projectOrder = ["ocean-route-navigation", "flake", "bogo"];
-const selectedProjects = [...projects].sort((a, b) => projectOrder.indexOf(a.slug) - projectOrder.indexOf(b.slug));
-
 export default function Home() {
   return (
     <>
@@ -63,7 +60,7 @@ export default function Home() {
             </div>
             <div className="work-grid">
               <div className="trace-gap work-gap"><TracePoint id="work" /></div>
-              {selectedProjects.map((project) => (
+              {projects.map((project) => (
                 <article key={project.slug} className={project.slug === "bogo" ? "project-card glass-card project-featured" : "project-card glass-card"}
                   data-project-motion={project.slug}>
                   <div className="project-media">
@@ -80,9 +77,11 @@ export default function Home() {
                       <Link className="button button-secondary" href={"/work/" + project.slug}>
                         View case study <ArrowRight size={16} aria-hidden="true" />
                       </Link>
-                      <a className="icon-link" href={project.repo} aria-label={project.name + " source code on GitHub"}>
-                        <Github size={18} aria-hidden="true" />
-                      </a>
+                      {project.repo && (
+                        <a className="icon-link" href={project.repo} aria-label={project.name + " source code on GitHub"}>
+                          <Github size={18} aria-hidden="true" />
+                        </a>
+                      )}
                     </div>
                   </div>
                 </article>

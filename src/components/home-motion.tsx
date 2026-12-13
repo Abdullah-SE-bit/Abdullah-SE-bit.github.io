@@ -48,6 +48,15 @@ function pathAroundCard(start: Point, end: Point, card: CardBounds, width: numbe
     + " " + at(end.x + side * 77, end.y - 56) + " " + at(end.x, end.y);
 }
 
+function workPath(start: Point, end: Point, bounds: CardBounds, width: number, mobile: boolean) {
+  if (mobile) return pathAroundCard(start, end, bounds, width, false);
+  const aisle = { x: start.x, y: bounds.bottom + 39 };
+  const rise = end.y - aisle.y;
+  return pathAroundCard(start, aisle, bounds, width, false)
+    + ` C${aisle.x + 29} ${aisle.y + rise * .18} ${aisle.x - 30} ${aisle.y + rise * .29} ${aisle.x} ${aisle.y + rise * .48}`
+    + ` S${end.x + 38} ${end.y - rise * .20} ${end.x} ${end.y}`;
+}
+
 export function HomeMotion() {
   const trace = useRef<SVGSVGElement>(null);
   const [enabled, setEnabled] = useState(true);
@@ -239,15 +248,17 @@ export function HomeMotion() {
           right: Math.max(openingCard.right, closingCard.right) - bounds.left,
           top: openingCard.top - bounds.top, bottom: closingCard.bottom - bounds.top };
       }
-      const bogo = "[data-project-motion=bogo]";
+      const featured = "#work .project-featured";
       const lowerService = "#services .service-card:last-child";
-      const projectsClearance = clearance(mobile ? "[data-project-motion=flake]" : bogo, bogo);
+      const projectsClearance = mobile
+        ? clearance("#work .project-card:nth-of-type(2)", "#work .project-card:last-of-type")
+        : clearance(featured);
       const servicesClearance = clearance(mobile ? "#services .service-card:nth-of-type(2)" : lowerService, lowerService);
       routeLength = 0;
       segments = points.slice(1).map((end, index) => {
         const start = points[index];
         const previous = stages[index - 1];
-        const path = previous === "work" ? pathAroundCard(start, end, projectsClearance, bounds.width, false)
+        const path = previous === "work" ? workPath(start, end, projectsClearance, bounds.width, mobile)
           : previous === "services" ? pathAroundCard(start, end, servicesClearance, bounds.width, true)
           : doodlePath(start, end, index, bounds.width, mobile);
         const group = inks[index];

@@ -295,6 +295,33 @@ html[data-journey]:has([data-portfolio]):not(:has(#contact[data-arrival])) .site
   --diagram-light: #435a32;
   background-size: 39px 39px, 39px 39px, auto;
 }
+.visual-fleetpulse-ai { --diagram-accent: var(--pink); --diagram-surface: #351a34; --diagram-light: #663352; }
+.visual-sabaq-ai { --diagram-accent: var(--mint); --diagram-surface: #193033; --diagram-light: #2d574d; }
+.visual-idea-validator { --diagram-accent: var(--violet); --diagram-surface: #2d2140; --diagram-light: #54356a; }
+.visual-cat-connect { --diagram-accent: var(--peach); --diagram-surface: #382338; --diagram-light: #69424c; }
+.engineering-diagram {
+  display: block;
+  width: min(100%, 650px);
+  height: auto;
+  color: var(--diagram-accent);
+}
+.diagram-node {
+  fill: var(--diagram-surface);
+  stroke: currentColor;
+  stroke-opacity: .46;
+}
+.diagram-axis, .diagram-line {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.diagram-axis { stroke-opacity: .35; }
+.diagram-line { stroke-width: 2; }
+.diagram-label, .diagram-note, .diagram-value { fill: var(--text); font-family: var(--body); text-anchor: middle; }
+.diagram-label { font-size: 16px; font-weight: 650; }
+.diagram-note { font-size: 13px; fill: var(--muted); }
+.diagram-value { font-size: 25px; font-weight: 750; fill: currentColor; }
 .project-stops { fill: var(--diagram-surface); }
 .portal-diagram { width: min(85%, 470px); margin-top: 36px; text-align: center; }
 .portal-roles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
@@ -323,6 +350,10 @@ html[data-journey]:has([data-portfolio]):not(:has(#contact[data-arrival])) .site
 :is([data-project-motion="bogo"], [data-project-theme="bogo"]) { --project-accent: var(--peach); }
 :is([data-project-motion="ocean-route-navigation"], [data-project-theme="ocean-route-navigation"]) { --project-accent: var(--violet); }
 :is([data-project-motion="flake"], [data-project-theme="flake"]) { --project-accent: var(--lime); }
+:is([data-project-motion="fleetpulse-ai"], [data-project-theme="fleetpulse-ai"]) { --project-accent: var(--pink); }
+:is([data-project-motion="sabaq-ai"], [data-project-theme="sabaq-ai"]) { --project-accent: var(--mint); }
+:is([data-project-motion="idea-validator"], [data-project-theme="idea-validator"]) { --project-accent: var(--violet); }
+:is([data-project-motion="cat-connect"], [data-project-theme="cat-connect"]) { --project-accent: var(--peach); }
 .project-copy h3 { margin-top: 7px; }
 .project-featured h3 { font-size: clamp(2.1rem, 4vw, 3.55rem); }
 .project-copy h3 a:hover { color: var(--project-accent, var(--link)); }
@@ -570,6 +601,12 @@ html[data-journey]:has([data-portfolio]):not(:has(#contact[data-arrival])) .site
 .case-prose ul { padding-left: 20px; }
 .case-prose li + li { margin-top: 7px; }
 .case-prose li::marker { color: var(--link); }
+.case-gallery { margin-top: clamp(34px, 6vw, 80px); }
+.case-gallery h2 { font-size: clamp(1.75rem, 3.4vw, 2.65rem); margin-bottom: 16px; }
+.case-gallery-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 17px; }
+.case-gallery figure { padding: 9px; border-radius: 15px; }
+.case-gallery img { display: block; width: 100%; height: auto; border-radius: 9px; }
+.case-gallery figcaption { padding: 10px 8px 5px; color: var(--muted); font-size: .92rem; }
 .case-bottom { margin-top: 53px; padding-top: 24px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 18px; flex-wrap: wrap; }
 .next-project { display: grid; gap: 4px; }
 .next-project span { color: var(--muted); font-size: .86rem; }

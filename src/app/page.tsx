@@ -10,11 +10,11 @@ import { EnquiryLink } from "@/components/enquiry-link";
 import { HomeMotion } from "@/components/home-motion";
 import { Intro } from "@/components/intro";
 import { PortfolioDepth } from "@/components/portfolio-depth";
-import { ProjectVisual } from "@/components/project-visual";
+import { ProjectBoard } from "@/components/project-board";
 import { RevealSection, TracePoint } from "@/components/reveal-section";
 import { SiteFooter } from "@/components/site-footer";
 import { SkillsOrbit } from "@/components/skills-orbit";
-import { education, opportunities, profile, projects } from "@/content/portfolio";
+import { education, opportunities, profile } from "@/content/portfolio";
 import { siteUrl } from "@/lib/site";
 import portrait from "../../profile.png";
 
@@ -58,23 +58,7 @@ export default function Home() {
               <h2 id="work-title">Selected work</h2>
               <a className="text-link section-link" href={profile.github}>GitHub <ArrowUpRight size={16} aria-hidden="true" /></a>
             </div>
-            <div className="work-grid">
-              <div className="trace-gap work-gap"><TracePoint id="work" /></div>
-              {projects.map((project) => (
-                <article key={project.slug} className="project-card glass-card" data-project-motion={project.slug}>
-                  <Link className="project-tile-link" href={"/work/" + project.slug} prefetch={false}
-                    aria-labelledby={"tile-" + project.slug}>
-                    <div className="project-media" aria-hidden="true">
-                      <ProjectVisual slug={project.slug} label={project.diagramLabel} />
-                    </div>
-                    <div className="project-copy">
-                      <h3 id={"tile-" + project.slug}>{project.name}</h3>
-                      <ArrowUpRight size={16} aria-hidden="true" />
-                    </div>
-                  </Link>
-                </article>
-              ))}
-            </div>
+            <ProjectBoard />
           </RevealSection>
 
           <RevealSection id="about" inlinePoint>

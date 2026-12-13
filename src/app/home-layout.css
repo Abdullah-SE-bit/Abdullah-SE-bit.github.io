@@ -33,8 +33,12 @@
 
 .work-section {
   --tile-gap: clamp(15px, 2vw, 28px);
-  --tile-size: clamp(146px, calc((100svh - var(--header-height) - 132px) / 3.25), 218px);
-  --board-width: min(100%, calc(3 * var(--tile-size) + 2 * var(--tile-gap)));
+  --tile-size: min(clamp(144px, calc((100svh - var(--header-height) - 132px) / 3.25), 218px), calc((100vw - 137px) / 3.31));
+  --orbit-rise: calc(var(--tile-size) + var(--tile-gap));
+  --orbit-radius: calc(var(--orbit-rise) * 1.1547);
+  --board-width: calc(var(--tile-size) + 2 * var(--orbit-radius));
+  --preview-width: min(var(--board-width), clamp(340px, calc(2.1 * var(--tile-size)), 450px));
+  --preview-height: clamp(308px, 43svh, 360px);
   padding-top: clamp(20px, 3vh, 32px);
 }
 .work-section .section-title {
@@ -43,23 +47,17 @@
 }
 .work-grid {
   position: relative;
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  grid-template-areas:
-    "first first second second third third"
-    "fourth fourth . . fifth fifth"
-    ". sixth sixth seventh seventh .";
-  gap: var(--tile-gap);
+  isolation: isolate;
   width: var(--board-width);
+  height: calc(var(--tile-size) + 2 * var(--orbit-rise));
   margin-inline: auto;
 }
-.work-grid > .project-card:nth-of-type(1) { grid-area: first; }
-.work-grid > .project-card:nth-of-type(2) { grid-area: second; }
-.work-grid > .project-card:nth-of-type(3) { grid-area: third; }
-.work-grid > .project-card:nth-of-type(4) { grid-area: fourth; }
-.work-grid > .project-card:nth-of-type(5) { grid-area: fifth; }
-.work-grid > .project-card:nth-of-type(6) { grid-area: sixth; }
-.work-grid > .project-card:nth-of-type(7) { grid-area: seventh; }
+.project-card:nth-of-type(1) { --card-x: calc(-.5 * var(--orbit-radius)); --card-y: calc(-1 * var(--orbit-rise)); }
+.project-card:nth-of-type(2) { --card-x: calc(.5 * var(--orbit-radius)); --card-y: calc(-1 * var(--orbit-rise)); --expand-x: 100%; }
+.project-card:nth-of-type(3) { --card-x: calc(-1 * var(--orbit-radius)); --card-y: 0px; --expand-y: 50%; }
+.project-card:nth-of-type(4) { --card-x: var(--orbit-radius); --card-y: 0px; --expand-x: 100%; --expand-y: 50%; }
+.project-card:nth-of-type(5) { --card-x: calc(-.5 * var(--orbit-radius)); --card-y: var(--orbit-rise); --expand-y: 100%; }
+.project-card:nth-of-type(6) { --card-x: calc(.5 * var(--orbit-radius)); --card-y: var(--orbit-rise); --expand-x: 100%; --expand-y: 100%; }
 .work-grid .work-gap {
   position: absolute;
   top: 50%;
@@ -69,7 +67,7 @@
   min-height: 0;
   pointer-events: none;
 }
-.work-grid .work-gap .trace-point { top: 0; left: 0; }
+.work-grid .work-gap .trace-point { top: 0; left: 0; translate: -50% -50%; }
 .work-gap::before, .work-gap::after {
   content: "";
   position: absolute;
@@ -91,24 +89,50 @@
   box-shadow: 0 0 11px var(--peach);
 }
 .project-card {
-  position: relative;
+  --expand-x: 0%;
+  --expand-y: 0%;
+  position: absolute;
+  top: calc(50% + var(--card-y));
+  left: calc(50% + var(--card-x));
+  translate: -50% -50%;
+  width: var(--tile-size);
   aspect-ratio: 1;
-  min-width: 0;
-  min-height: 0;
-  border-radius: clamp(12px, 1.5vw, 20px);
-  transition: border-color .24s var(--ease), box-shadow .24s var(--ease);
+  transition: opacity .3s var(--ease), filter .3s var(--ease);
 }
-.project-card:is(:hover, :focus-within) {
-  border-color: var(--project-accent);
-  box-shadow: 0 5px 24px color-mix(in srgb, var(--project-accent) 20%, transparent);
+.work-grid[data-project-preview] .project-card[data-project-arrival]:not([data-project-active]) {
+  opacity: .24;
+  filter: saturate(.58);
 }
-.project-tile-link {
+.project-card[data-project-active] { z-index: 2; }
+.project-panel {
+  position: absolute;
+  top: var(--expand-y);
+  left: var(--expand-x);
+  translate: calc(-1 * var(--expand-x)) calc(-1 * var(--expand-y));
+  width: 100%;
+  height: 100%;
   display: grid;
-  grid-template-rows: minmax(0, 1fr) clamp(42px, 6.8vh, 65px);
+  grid-template-rows: minmax(0, 1fr) clamp(40px, 6.8vh, 65px);
+  border-radius: clamp(12px, 1.5vw, 20px);
+  overflow: hidden;
+  transition: width .36s var(--ease), height .36s var(--ease), border-color .24s var(--ease), box-shadow .24s var(--ease);
+}
+.project-card[data-project-active] .project-panel {
+  width: var(--preview-width);
+  height: var(--preview-height);
+  grid-template-rows: minmax(64px, 35%) minmax(0, 1fr);
+  border-color: var(--project-accent);
+  box-shadow: 0 18px 66px #100617a6, 0 0 24px color-mix(in srgb, var(--project-accent) 26%, transparent);
+}
+.project-card:focus-within .project-panel { outline: 2px solid var(--lime); outline-offset: 3px; }
+.project-tile-link { color: var(--project-accent); }
+.project-card:not([data-project-active]) .project-tile-link {
   position: absolute;
   inset: 0;
-  overflow: hidden;
-  border-radius: inherit;
+  display: flex;
+  justify-content: end;
+  align-items: end;
+  padding: 0 10px 14px 0;
 }
 .project-media { position: relative; min-height: 0; }
 .project-card .project-visual {
@@ -119,26 +143,50 @@
   border-radius: 0;
 }
 .project-card .visual-caption { display: none; }
+.project-card .engineering-diagram { max-height: 100%; }
 .project-card .portal-diagram { width: 89%; margin-top: 0; }
-.project-card .portal-roles { gap: 3px; }
-.project-card :is(.portal-roles span, .portal-system) { padding: 3px; font-size: .56rem; }
-.project-card .portal-diagram svg { display: none; }
+.project-card:not([data-project-active]) .portal-roles { gap: 3px; }
+.project-card:not([data-project-active]) :is(.portal-roles span, .portal-system) { padding: 3px; font-size: .5rem; }
+.project-card:not([data-project-active]) .portal-diagram svg { display: none; }
 .project-card .portal-connectors { height: 19px; }
 .project-card .portal-connectors::after { inset: 6px 0 auto; }
 .project-card .portal-connectors i { height: 6px; }
 .project-card .portal-connectors i:nth-child(2) { height: 19px; }
 .project-copy {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 5px;
   border-top: 1px solid color-mix(in srgb, var(--project-accent) 26%, transparent);
-  padding-inline: clamp(8px, 1.3vw, 17px);
+  padding-inline: clamp(7px, 1.3vw, 17px) 26px;
   background: linear-gradient(110deg, var(--surface), var(--surface-dark));
 }
 .project-copy h3 { font-size: clamp(.87rem, 1.48vw, 1.24rem); line-height: 1.08; text-wrap: balance; }
-.project-copy > svg { color: var(--project-accent); }
-.project-tile-link:hover h3 { color: var(--project-accent); }
+.project-summary { color: var(--muted); font-size: .87rem; line-height: 1.42; }
+.project-card[data-project-active] .project-copy {
+  align-content: start;
+  padding: 13px 16px 15px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.project-card[data-project-active] h3 { font-size: clamp(1.24rem, 2vw, 1.65rem); }
+.project-card[data-project-active] :is(.project-details, .project-actions) { animation: project-details-in .28s .09s var(--ease) both; }
+.project-details .chips { margin-top: 9px; gap: 4px; }
+.project-details .chips li { font-size: .71rem; padding-block: 2px; }
+.project-card[data-project-active] .project-actions { display: flex; align-items: center; gap: 8px; margin-top: 5px; }
+.project-card[data-project-active] .project-tile-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  gap: 7px;
+  border: 1px solid var(--control);
+  border-radius: 7px;
+  padding-inline: 10px;
+  font-size: .83rem;
+  font-weight: 650;
+}
+.project-actions .icon-link { width: 38px; height: 38px; }
+.project-card[data-project-active] :is(.project-tile-link, .icon-link):hover { border-color: var(--project-accent); }
+@keyframes project-details-in { from { opacity: 0; } to { opacity: 1; } }
 
 .split-cards, .services-grid {
   display: grid;
@@ -278,23 +326,27 @@
   .split-cards > *, .split-cards > article:last-child, .split-cards > .trace-gap { grid-area: auto; }
   .split-cards > .trace-gap { min-height: 78px; }
   .work-section {
-    --tile-gap: clamp(12px, 3.4vw, 21px);
-    --tile-size: clamp(117px, calc((100svh - var(--header-height) - 92px - 3 * var(--tile-gap)) / 4), 193px);
-    --board-width: min(100%, calc(2 * var(--tile-size) + var(--tile-gap)));
+    --tile-gap: clamp(10px, 3vw, 19px);
+    --tile-size: min(152px, calc((100vw - 49px - 2 * var(--tile-gap)) / 3));
+    --orbit-radius: calc(var(--tile-size) + var(--tile-gap));
+    --orbit-rise: calc(var(--orbit-radius) * 1.1547);
+    --preview-width: min(var(--board-width), 400px);
   }
   .work-section .section-title { align-items: center; gap: 8px 9px; }
   .work-section h2 { font-size: clamp(1.66rem, 6vw, 2.25rem); }
-  .work-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-areas:
-      "first second"
-      "third fourth"
-      "fifth sixth"
-      "seventh .";
-  }
+  .project-card:nth-of-type(1) { --card-x: 0px; --expand-x: 50%; }
+  .project-card:nth-of-type(2) { --card-x: calc(-1 * var(--orbit-radius)); --card-y: calc(-.5 * var(--orbit-rise)); --expand-x: 0%; }
+  .project-card:nth-of-type(3) { --card-x: var(--orbit-radius); --card-y: calc(-.5 * var(--orbit-rise)); --expand-x: 100%; --expand-y: 0%; }
+  .project-card:nth-of-type(4) { --card-x: calc(-1 * var(--orbit-radius)); --card-y: calc(.5 * var(--orbit-rise)); --expand-x: 0%; --expand-y: 100%; }
+  .project-card:nth-of-type(5) { --card-x: var(--orbit-radius); --card-y: calc(.5 * var(--orbit-rise)); --expand-x: 100%; }
+  .project-card:nth-of-type(6) { --card-x: 0px; --expand-x: 50%; }
   .work-gap::before { width: 14px; }
   .work-gap::after { width: 5px; }
-  .project-copy h3 { font-size: clamp(.85rem, 3.4vw, 1.14rem); }
+  .project-panel { grid-template-rows: minmax(0, 1fr) clamp(32px, 10vw, 48px); }
+  .project-copy { padding-right: 16px; }
+  .project-copy h3 { font-size: clamp(.67rem, 2.85vw, 1rem); }
+  .project-card:not([data-project-active]) .project-tile-link { padding: 0 5px 9px 0; }
+  .project-card:not([data-project-active]) .project-tile-link svg { width: 12px; height: 12px; }
   .services-grid > article:nth-of-type(1) { grid-area: 1 / 1; }
   .services-gap { grid-area: 2 / 1; min-height: 82px; }
   .services-grid > article:nth-of-type(2) { grid-area: 3 / 1; }
@@ -302,8 +354,8 @@
   .trace-core { stroke-width: 2.65; }
 }
 
-html[data-motion="off"] .skill-satellite { animation: none; }
+html[data-motion="off"] :is(.skill-satellite, .project-details, .project-actions) { animation: none; }
 @media (prefers-reduced-motion: reduce) {
   [data-journey] [data-stage="hero"] :is(.hero-copy, .portrait) { visibility: visible !important; }
-  .skills-orbit *, .skills-orbit::before { animation: none !important; }
+  .skills-orbit *, .skills-orbit::before, .project-details, .project-actions { animation: none !important; }
 }

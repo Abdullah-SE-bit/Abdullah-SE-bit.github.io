@@ -267,11 +267,6 @@ html[data-journey]:has([data-portfolio]):not(:has(#contact[data-arrival])) .site
   font-weight: 550;
 }
 .visual-caption svg { width: 14px; height: 14px; color: var(--diagram-accent); }
-.visual-ocean-route-navigation {
-  --diagram-accent: var(--violet);
-  --diagram-surface: #261b44;
-  --diagram-light: #4e347c;
-}
 .visual-flake {
   --diagram-accent: var(--lime);
   --diagram-surface: #1d302e;
@@ -329,7 +324,6 @@ html[data-journey]:has([data-portfolio]):not(:has(#contact[data-arrival])) .site
 .portal-system { padding: 9px 24px; }
 .project-area { color: var(--project-accent, var(--link)); font-size: .82rem; font-weight: 600; letter-spacing: .014em; }
 :is([data-project-motion="bogo"], [data-project-theme="bogo"]) { --project-accent: var(--peach); }
-:is([data-project-motion="ocean-route-navigation"], [data-project-theme="ocean-route-navigation"]) { --project-accent: var(--violet); }
 :is([data-project-motion="flake"], [data-project-theme="flake"]) { --project-accent: var(--lime); }
 :is([data-project-motion="fleetpulse-ai"], [data-project-theme="fleetpulse-ai"]) { --project-accent: var(--pink); }
 :is([data-project-motion="sabaq-ai"], [data-project-theme="sabaq-ai"]) { --project-accent: var(--mint); }

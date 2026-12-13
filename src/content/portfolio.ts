@@ -47,14 +47,14 @@ export const opportunities = [
   },
   {
     title: "Routing & simulation",
-    description: "Graph-based routing, pathfinding, and interactive C++ simulations.",
-    project: "ocean-route-navigation",
+    description: "Graph-based route discovery and simulation-backed scheduling for maintenance workflows.",
+    project: "fleetpulse-ai",
   },
 ];
 
 export type ProjectSlug =
   | "fleetpulse-ai" | "sabaq-ai" | "idea-validator" | "cat-connect"
-  | "bogo" | "ocean-route-navigation" | "flake";
+  | "bogo" | "flake";
 
 type Project = {
   slug: ProjectSlug;
@@ -171,24 +171,6 @@ export const projects: Project[] = [
     ],
     decision: "Keep the daily dashboard focused on current shelter activity and connect it to the same records used by intake, vet, and adoption workflows. Celery and Redis handle scheduled reminders and other background tasks.",
     result: "Shelter teams can move from an operational overview into individual records and workflow pages, including intake, adoption applications, foster placements, and volunteer assignments.",
-  },
-  {
-    slug: "ocean-route-navigation",
-    name: "Ocean Route Navigation",
-    area: "Pathfinding & simulation",
-    dates: "Nov – Dec 2024",
-    summary: "A C++ maritime simulator that computes routes between real ports and animates voyages on an SFML map.",
-    stack: ["C++", "SFML", "BFS", "Dijkstra", "A*"],
-    repo: "https://github.com/Abdullah-SE-bit/Ocean-Route-Navigation",
-    diagramLabel: "Conceptual maritime network showing a route between four port nodes. This is a route schematic.",
-    context: "The project combines graph algorithms with a visual simulation. It loads port and route records from files and displays the resulting network on a world map.",
-    contribution: [
-      "Modeled routes between ports as a weighted graph using cost and distance data.",
-      "Implemented BFS, Dijkstra, and A* for exploring and finding paths through the network.",
-      "Used queues for docking and linked lists for multi-port voyages, then animated ship movement in SFML.",
-    ],
-    decision: "The weighted graph represents the navigation problem, while queues and linked lists represent the separate simulation workflows. That leaves the routing algorithms focused on evaluating network paths and gives docking its own ordered state.",
-    result: "The application turns a computed route into a visible voyage and models what happens when a ship reaches a port.",
   },
   {
     slug: "flake",

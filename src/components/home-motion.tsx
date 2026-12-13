@@ -256,10 +256,12 @@ export function HomeMotion() {
           top: openingCard.top - bounds.top, bottom: closingCard.bottom - bounds.top };
       }
       const board = workBoard.getBoundingClientRect();
-      const [, middleTile, rightTile, sideTile] = projectCards.map((card) => card.getBoundingClientRect());
+      const [topTile, , upperRight, lowerLeft, , bottomTile] = projectCards.map((card) => card.getBoundingClientRect());
       const center = checkpoints[workIndex];
-      const entryLane = mobile ? center.x : (middleTile.right + rightTile.left) / 2 - bounds.left;
-      const entryExitY = mobile ? center.y - 27 : (middleTile.bottom + sideTile.top) / 2 - bounds.top;
+      const entryLane = mobile ? (topTile.right + upperRight.left) / 2 - bounds.left : center.x;
+      const entryExitY = mobile ? topTile.bottom - bounds.top + 12 : center.y - 27;
+      const exitLane = mobile ? (lowerLeft.right + bottomTile.left) / 2 - bounds.left : center.x;
+      const exitEntryY = mobile ? bottomTile.top - bounds.top - 12 : center.y + 20;
       const lowerService = "#services .service-card:last-child";
       const servicesClearance = clearance(mobile ? "#services .service-card:nth-of-type(2)" : lowerService, lowerService);
       routeLength = 0;
@@ -267,9 +269,9 @@ export function HomeMotion() {
         const start = points[index];
         const previous = stages[index - 1];
         const path = index === workIndex
-          ? pathThroughBoard(start, end, entryLane, board.top - bounds.top - 14, entryExitY, mobile ? 0 : 12)
+          ? pathThroughBoard(start, end, entryLane, board.top - bounds.top - 14, entryExitY, mobile ? 12 : 0)
           : previous === "work"
-            ? pathThroughBoard(start, end, center.x, center.y + 20, board.bottom - bounds.top + 15, 25)
+            ? pathThroughBoard(start, end, exitLane, exitEntryY, board.bottom - bounds.top + 15, 25)
             : previous === "services"
               ? pathAroundCard(start, end, servicesClearance, bounds.width, true)
               : doodlePath(start, end, index, bounds.width, mobile);

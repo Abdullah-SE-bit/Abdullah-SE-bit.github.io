@@ -1,0 +1,132 @@
+% Jake's Resume-style template, customized for Muhammad Abdullah Adnan.
+% Compile with Tectonic or pdfLaTeX.
+\documentclass[letterpaper,11pt]{article}
+
+\usepackage{latexsym}
+\usepackage[empty]{fullpage}
+\usepackage{titlesec}
+\usepackage{marvosym}
+\usepackage[usenames,dvipsnames]{color}
+\usepackage{verbatim}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\usepackage[english]{babel}
+\usepackage{tabularx}
+\ifdefined\pdfgentounicode
+  \IfFileExists{glyphtounicode.tex}{\input{glyphtounicode}}{}
+  \pdfgentounicode=1
+\fi
+\hypersetup{pdftitle={Muhammad Abdullah Adnan - Resume},pdfauthor={Muhammad Abdullah Adnan}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot{}
+\setlength{\footskip}{5pt}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\addtolength{\oddsidemargin}{-0.5in}
+\addtolength{\evensidemargin}{-0.5in}
+\addtolength{\textwidth}{1in}
+\addtolength{\topmargin}{-0.5in}
+\addtolength{\textheight}{1.0in}
+\urlstyle{same}
+\raggedbottom
+\raggedright
+\setlength{\tabcolsep}{0in}
+
+\titleformat{\section}{\vspace{-5pt}\scshape\raggedright\large}{}{0em}{}[\color{black}\titlerule\vspace{-5pt}]
+
+\newcommand{\resumeItem}[1]{\item\small{#1\vspace{-2pt}}}
+\newcommand{\resumeSubheading}[4]{
+  \vspace{-2pt}\item
+    \begin{tabular*}{0.97\textwidth}[t]{l@{\extracolsep{\fill}}r}
+      \textbf{#1} & #2 \\
+      \textit{\small #3} & \textit{\small #4} \\
+    \end{tabular*}\vspace{-7pt}
+}
+\newcommand{\resumeProjectHeading}[2]{
+  \vspace{-2pt}\item
+    \begin{tabular*}{0.97\textwidth}{l@{\extracolsep{\fill}}r}
+      \small #1 & \small #2 \\
+    \end{tabular*}\vspace{-7pt}
+}
+\newcommand{\resumeSubHeadingListStart}{\begin{itemize}[leftmargin=0.15in,label={}]}
+\newcommand{\resumeSubHeadingListEnd}{\end{itemize}}
+\newcommand{\resumeItemListStart}{\begin{itemize}[leftmargin=0.18in]}
+\newcommand{\resumeItemListEnd}{\end{itemize}\vspace{-5pt}}
+\newcommand{\githubProject}[1]{\href{#1}{\underline{GitHub}}}
+
+\begin{document}
+
+\begin{center}
+    \textbf{\Huge Muhammad Abdullah Adnan} \\ \vspace{3pt}
+    \small Islamabad, Pakistan $|$ \href{tel:+923335178603}{\underline{+92 333 517 8603}} $|$
+    \href{mailto:chabdullah3506@gmail.com}{\underline{chabdullah3506@gmail.com}} \\ \vspace{1pt}
+    \href{https://www.linkedin.com/in/abdullah-adnan-660bb1350/}{\underline{LinkedIn}} $|$
+    \href{https://github.com/Abdullah-SE-bit}{\underline{GitHub}} $|$
+    \href{https://abdullahadnan.me/}{\underline{Portfolio}}
+\end{center}
+
+\section{Education}
+\resumeSubHeadingListStart
+  \resumeSubheading
+    {FAST-NUCES (National University of Computer and Emerging Sciences)}{Islamabad, Pakistan}
+    {Bachelor of Science in Software Engineering}{2024--2026}
+\resumeSubHeadingListEnd
+
+\section{Professional Summary}
+\resumeSubHeadingListStart
+  \item \small{Software developer focused on full-stack applications and applied AI, with project experience in retrieval-augmented generation (RAG), multi-agent workflows, and time-series machine learning. Seeking an internship in applied AI engineering or AI product development.}
+\resumeSubHeadingListEnd
+
+\section{Projects}
+\resumeSubHeadingListStart
+  \resumeProjectHeading
+    {\textbf{Idea Validator} $|$ \emph{Multi-agent workflows, RAG, PostgreSQL, Redis}}{\githubProject{https://github.com/Abdullah-SE-bit/SCD_Proj}}
+    \resumeItemListStart
+      \resumeItem{Designed a multi-agent workflow that retrieves public evidence, proposes startup ideas, and scores demand, differentiation, feasibility, and risk against a builder's resources.}
+      \resumeItem{Specified rule-based Go, Pivot, and No-Go verdicts with linked evidence and sensitivity checks to show when changes in score weights could change a decision.}
+    \resumeItemListEnd
+
+  \resumeProjectHeading
+    {\textbf{Sabaq AI} $|$ \emph{Next.js, TypeScript, Supabase, pgvector, Gemini}}{\githubProject{https://github.com/Abdullah-SE-bit/SabaqAI}}
+    \resumeItemListStart
+      \resumeItem{Contributed to a curriculum-grounded RAG tutor for Pakistani board students, using hybrid retrieval and page citations to answer questions from textbooks.}
+      \resumeItem{Added provider failover and a sources-only response for generation outages. The team reached the finals of the Alkhidmat Bano Qabil AI Hackathon.}
+    \resumeItemListEnd
+
+  \resumeProjectHeading
+    {\textbf{FleetPulse AI} $|$ \emph{Python, Streamlit, XGBoost, SHAP, genetic algorithms}}{\githubProject{https://github.com/Artfever/FleetpulseAI}}
+    \resumeItemListStart
+      \resumeItem{Led data validation, feature engineering, and inference for turbofan remaining useful life (RUL) on NASA C-MAPSS, extracting 96 features from past-only 30-cycle windows with engine-disjoint splits.}
+      \resumeItem{The team's MLP achieved 18.16 cycles MAE on held-out FD001 engines. In 90 simulations, genetic scheduling reduced weighted tardiness in 30 and tied Earliest Due Date in 60.}
+    \resumeItemListEnd
+
+  \resumeProjectHeading
+    {\textbf{ReproLab} $|$ \emph{Node.js, JavaScript, Docker, OpenBUGS, RAG}}{\githubProject{https://github.com/Artfever/ReproLab}}
+    \resumeItemListStart
+      \resumeItem{Built a reproducibility workbench that runs nine legacy scientific engines locally in offline, resource-limited Docker containers.}
+      \resumeItem{Packaged run settings, engine logs, output files, and SHA-256 checksums with engine and container metadata so researchers can audit and rerun analyses.}
+    \resumeItemListEnd
+\resumeSubHeadingListEnd
+
+\section{Technical Skills}
+\resumeSubHeadingListStart
+  \item \small{
+    \textbf{Languages}{: Python, TypeScript, JavaScript, SQL, Java, C++, HTML/CSS} \\
+    \textbf{Frameworks \& Runtime}{: Next.js, React, Node.js, Django REST Framework, FastAPI, Flask, Streamlit} \\
+    \textbf{Applied AI}{: RAG, LLM orchestration, LangChain, LangGraph, XGBoost, SHAP} \\
+    \textbf{Data \& DevOps}{: PostgreSQL, Supabase, pgvector, Redis, Docker, Kubernetes, GitHub Actions, Jenkins}
+  }
+\resumeSubHeadingListEnd
+
+\section{Achievements}
+\resumeItemListStart
+  \resumeItem{\textbf{IEEE Hands-On Physical AI Workshop} -- Participation and completion, October 2026.}
+  \resumeItem{\textbf{\#HackTheKitty 2026} -- Participation, World Cat Domination Day, June 2026.}
+  \resumeItem{\textbf{Alibaba Cloud AI Hackathon 2026} -- Participation, Islamabad Regional Technical Evaluation Round.}
+\resumeItemListEnd
+
+\end{document}

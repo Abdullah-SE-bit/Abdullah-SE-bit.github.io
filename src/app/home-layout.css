@@ -196,12 +196,6 @@
   color: var(--canvas);
 }
 .project-actions .icon-link { width: 38px; height: 38px; }
-.project-card[data-project-touch-preview] .project-tile-link::after {
-  position: absolute;
-  inset: 0;
-  content: "";
-}
-.project-card[data-project-touch-preview] .project-actions .icon-link { position: relative; z-index: 1; }
 .project-card[data-project-active] .project-tile-link:hover { color: #000; background: var(--accent-hover); }
 @keyframes project-details-in { from { opacity: 0; } to { opacity: 1; } }
 

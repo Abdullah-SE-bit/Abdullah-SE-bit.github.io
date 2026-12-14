@@ -39,16 +39,6 @@ export function ProjectBoard({ children }: { children: ReactNode }) {
   useEffect(() => () => window.clearTimeout(touchPress.current?.timer), []);
 
   useEffect(() => {
-    if (!touchPreview) return;
-    function dismiss(event: globalThis.PointerEvent) {
-      const preview = board.current?.querySelector("[data-project-touch-preview]");
-      if (event.target instanceof Node && !preview?.contains(event.target)) setTouchPreview(null);
-    }
-    document.addEventListener("pointerdown", dismiss);
-    return () => document.removeEventListener("pointerdown", dismiss);
-  }, [touchPreview]);
-
-  useEffect(() => {
     if (!active) return;
     function dismiss(event: KeyboardEvent) {
       if (event.key !== "Escape") return;
@@ -84,6 +74,7 @@ export function ProjectBoard({ children }: { children: ReactNode }) {
     if (press?.pointerId !== event.pointerId) return;
     window.clearTimeout(press.timer);
     touchPress.current = null;
+    setTouchPreview(null);
   }
 
   function moveTouchPress(event: PointerEvent<HTMLElement>) {
@@ -96,7 +87,9 @@ export function ProjectBoard({ children }: { children: ReactNode }) {
     <div className="work-frame" style={frameStyle}>
       {children}
       <div className="work-grid" ref={board} data-project-preview={active ? "" : undefined}
-        onPointerDownCapture={() => { suppressReleaseClick.current = false; }}
+        onPointerDownCapture={(event) => {
+          if (event.isPrimary) suppressReleaseClick.current = false;
+        }}
         onClickCapture={(event) => {
           if (!suppressReleaseClick.current || event.detail === 0) return;
           suppressReleaseClick.current = false;
@@ -115,11 +108,11 @@ export function ProjectBoard({ children }: { children: ReactNode }) {
           } as CSSProperties;
           return (
             <article key={slug} className="project-card" style={tileStyle} data-project-motion={slug} data-project-active={expanded ? "" : undefined}
-              data-project-touch-preview={touchPreview === slug && expanded ? "" : undefined}
               onPointerDown={(event) => startTouchPress(event, slug)}
               onPointerMove={moveTouchPress}
               onPointerUp={finishTouchPress}
               onPointerCancel={finishTouchPress}
+              onLostPointerCapture={finishTouchPress}
               onContextMenu={(event) => {
                 if (touchPress.current || suppressReleaseClick.current) event.preventDefault();
               }}

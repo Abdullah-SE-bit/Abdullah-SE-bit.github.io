@@ -402,7 +402,8 @@
 
 @media (max-width: 760px) {
   .hero { grid-template-columns: minmax(0, 1fr); }
-  .hero-gap { min-height: 76px; }
+  .hero-gap { min-height: 116px; }
+  .hero-gap > .trace-point { top: auto; bottom: 12px; }
   .portrait { width: min(100%, 480px); justify-self: center; }
   .portrait img { inset: 0; width: 100%; height: 100%; object-position: 50% 22%; }
   .split-cards, .services-grid { grid-template-columns: minmax(0, 1fr); }

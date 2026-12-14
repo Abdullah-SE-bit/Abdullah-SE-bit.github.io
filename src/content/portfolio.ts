@@ -141,7 +141,6 @@ type Project = {
   repo?: string;
   demo?: string;
   teammates?: string[];
-  designCase?: boolean;
   contributionHeading?: string;
   screenshots?: { src: string; alt: string; caption: string }[];
   diagramLabel: string;
@@ -157,27 +156,28 @@ export const projects: Project[] = [
     name: "ReproLab",
     area: "Reproducible scientific computing",
     dates: "Kiroween 2026 · Resurrection",
-    summary: "Runs legacy research software locally and records the inputs, outputs, and settings needed to reproduce each analysis.",
-    stack: ["Node.js", "JavaScript", "Docker", "OpenBUGS", "RAG"],
+    summary: "Runs nine legacy engines in offline Docker containers: OpenBUGS, PyMC 2, Caffe, Theano, Chainer, QIIME 1, TopHat2, Cufflinks, and NiftyNet.",
+    stack: ["Node.js", "JavaScript", "Docker", "RAG"],
     repo: "https://github.com/Artfever/ReproLab",
     demo: "https://youtu.be/qqIIOOYmX3k",
     diagramLabel: "ReproLab workflow showing inputs entering a local Docker runner, which produces logs, output files with SHA-256 checksums, and a run manifest.",
     context: "Research can be hard to reproduce when old engines depend on retired Python stacks or 32-bit libraries. ReproLab helps researchers rerun analyses on their own machines with the software that originally produced the results.",
     contributionHeading: "How it works",
     contribution: [
-      "Runs nine legacy engines in resource-limited, offline Docker containers. OpenBUGS accepts model and data files, while the other engines offer built-in examples.",
-      "Records the original engine log, file sizes and SHA-256 checksums, run settings, engine version, and container image identity in downloadable artifacts.",
-      "Offers an optional assistant that explains documentation and logs with citations to retrieved passages. Scientific interpretation stays with the researcher.",
+      "Uses offline, resource-limited Docker workers. The first engine accepts model and data files, and the other eight provide built-in cases.",
+      "Exports rerun manifests with container image and engine versions, run parameters, logs, output files, and SHA-256 checksums for independent verification.",
+      "Uses RAG in an optional documentation assistant that explains engine options and logs with citations to retrieved passages.",
     ],
     decision: "Run the original binaries behind a common local interface and save enough information to audit or repeat each run. The results page reports execution state separately from comparisons against reference outputs.",
-    result: "For the OpenBUGS Coin example, the recorded posterior mean was 0.66862 versus a known value of 0.6667, within the preset tolerance of 0.01. ReproLab was submitted to the Kiroween 2026 Resurrection category.",
+    result: "The Coin demo produced a posterior mean of 0.66862 against a reference value of 0.6667, within the preset tolerance of 0.01. ReproLab was submitted to the Kiroween 2026 Resurrection category.",
   },
   {
     slug: "fleetpulse-ai",
     name: "FleetPulse AI",
     area: "Predictive maintenance & optimization",
-    summary: "Estimates turbofan remaining useful life from simulated sensor data and uses those predictions to schedule maintenance.",
+    summary: "Extracts 96 features from past-only, 30-cycle NASA C-MAPSS windows for turbofan remaining useful life prediction and genetic maintenance scheduling.",
     stack: ["Python", "Streamlit", "XGBoost", "SHAP", "Genetic algorithms"],
+    repo: "https://github.com/Artfever/FleetpulseAI",
     teammates: ["Taha Sohail", "Muhammad Shaheer"],
     screenshots: [
       {
@@ -196,7 +196,7 @@ export const projects: Project[] = [
     contribution: [
       "Led data validation, feature engineering, model artifact infrastructure, and inference architecture.",
       "Built an engine-disjoint pipeline using past-only 30-cycle windows. The latest reading, mean, standard deviation, and slope across 24 channels yield 96 features.",
-      "Extended XGBoost inference across FD001–FD004 using operating-condition assignment and condition-specific sensor normalization. Added schema and model-artifact integrity checks.",
+      "Extended XGBoost inference across FD001–FD004 using operating-condition assignment and condition-specific sensor normalization. Added schema validation and model-artifact checksum verification.",
     ],
     decision: "Split by engine and use only past readings so the benchmark reflects prediction on unseen engines. SHAP shows which features influence a prediction. A separate scheduling simulation compares a genetic algorithm with Earliest Due Date.",
     result: "On held-out FD001 engines, the MLP achieved 18.16 cycles MAE and XGBoost achieved 24.17 cycles RMSE. Across 90 paired scheduling simulations, the genetic algorithm reduced weighted tardiness in 30 and tied Earliest Due Date in 60.",
@@ -205,17 +205,18 @@ export const projects: Project[] = [
     slug: "sabaq-ai",
     name: "Sabaq AI",
     area: "Curriculum-grounded AI tutoring",
-    summary: "A study companion for Pakistani students that answers textbook questions with checkable sources and turns course material into practice.",
+    summary: "RAG tutor for Pakistani board students with curriculum-filtered full-text and pgvector retrieval, confidence gating, and verified textbook page citations.",
     stack: ["Next.js", "TypeScript", "Supabase", "pgvector", "Gemini", "RAG"],
+    repo: "https://github.com/Abdullah-SE-bit/SabaqAI",
     teammates: ["Taha Sohail", "Muhammad Shaheer"],
     diagramLabel: "Sabaq AI tutoring workflow from curriculum material through hybrid retrieval to a cited answer or a request for stronger evidence.",
     context: "For Pakistani board students, an answer has to fit the textbook and syllabus they are assessed on. Sabaq AI brings textbook chapters and past papers into a single study flow with grounded Q&A, quizzes, and progress tracking.",
     contribution: [
       "Contributed to the grounded Doubts workflow, including recovery when the primary generation provider returns a transient failure.",
-      "Added a bounded provider fallback and a sources-only view when both answer providers fail and suitable passages are available.",
+      "Added bounded LLM provider failover and a sources-only response when both generation providers fail and relevant passages are available.",
       "Audited Class 9 question handling and source-PDF behavior to check how students reach and verify textbook evidence.",
     ],
-    decision: "Filter retrieval by curriculum context and combine full-text hints with vector search. Validate citations against stored source passages so a student can inspect the evidence. When support is too weak, the tutor can explain the gap or surface relevant source material.",
+    decision: "Filter retrieval by board, grade, and subject, then combine full-text hints with pgvector search. A confidence gate checks the retrieved passages before generation, and the server validates page citations against the retrieved sources.",
     result: "The team reached the final round of the Alkhidmat Bano Qabil AI Hackathon and presented the project to judges and industry professionals.",
   },
   {
@@ -240,18 +241,19 @@ export const projects: Project[] = [
     slug: "idea-validator",
     name: "Idea Validator",
     area: "Multi-agent decision support",
-    summary: "A system design for discovering ideas that fit a builder’s skills and resources, then evaluating them against public evidence.",
-    stack: ["Multi-agent workflows", "RAG", "PostgreSQL", "Redis", "Docker", "Kubernetes"],
-    designCase: true,
+    summary: "Multi-agent RAG scores startup ideas against public evidence. A Qwen2.5 scorer fine-tuned with 4-bit QLoRA runs on Kubernetes with hosted fallback.",
+    stack: ["Multi-agent workflows", "RAG", "Qdrant", "QLoRA", "Kubernetes", "llama.cpp"],
+    repo: "https://github.com/Abdullah-SE-bit/SCD_Proj",
+    contributionHeading: "Architecture and implementation",
     diagramLabel: "Idea Validator decision flow connecting retrieved evidence and agent scores to a rule-based verdict and sensitivity checks.",
-    context: "An idea that fits a well-resourced team may be too large for a solo builder. The design uses each builder’s skills, available hours, team size, compute, and goals to put ideas in context.",
+    context: "An idea that fits a well-resourced team may be too large for a solo builder. The system uses each builder’s skills, available hours, team size, compute, and goals to put ideas in context.",
     contribution: [
-      "Discover retrieves public evidence about trends and unmet needs, proposes ideas, and uses a skeptic and critic to challenge weak suggestions.",
-      "Validate evaluates demand, competition, differentiation, feasibility, risk, and learning value. Evidence IDs connect the scores to their supporting claims.",
-      "The verdict card explains the decision, shows what could change it, and supports comparing idea versions. The operations design includes run traces, budget approvals, and a container-based delivery pipeline.",
+      "The Discover workflow uses Qdrant vector retrieval over public evidence about trends and unmet needs. It proposes startup ideas and uses a skeptic and critic to challenge weak suggestions.",
+      "The Validate workflow scores demand, competition, differentiation, feasibility, risk, and learning value. Evidence IDs link each score to its supporting sources.",
+      "The team fine-tuned a Qwen2.5-1.5B-Instruct scorer with 4-bit QLoRA, PEFT, and TRL. The quantized GGUF weights run with llama.cpp on Kubernetes, with a hosted LLM fallback.",
     ],
-    decision: "Agents retrieve evidence and propose scores. A deterministic engine applies feasibility, risk, and duplicate-product gates, then weighs the six dimensions and checks how stable the result is as weights change.",
-    result: "The proposed workflow returns Go, Pivot, No-Go, or Insufficient Evidence with supporting sources and concrete next steps. The sensitivity check shows when a recommendation is borderline.",
+    decision: "Agents retrieve evidence and propose scores. A deterministic engine applies feasibility, risk, and duplicate-product gates, then runs a sensitivity analysis to see whether changing the rubric weights flips the verdict.",
+    result: "The workflow returns Go, Pivot, No-Go, or Insufficient Evidence with supporting sources and next steps. The verdict card also supports what-if checks and comparisons between idea versions.",
   },
   {
     slug: "cat-connect",

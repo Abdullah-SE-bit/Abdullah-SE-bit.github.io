@@ -67,9 +67,9 @@ export default async function CaseStudy({ params }: Props) {
           </aside>
           <div className="case-prose">
             <section><h2>The problem</h2><p>{project.context}</p></section>
-            <section><h2>{project.contributionHeading ?? (project.designCase ? "Designed workflows" : "What I built")}</h2><ul>{project.contribution.map((entry) => <li key={entry}>{entry}</li>)}</ul></section>
+            <section><h2>{project.contributionHeading ?? "What I built"}</h2><ul>{project.contribution.map((entry) => <li key={entry}>{entry}</li>)}</ul></section>
             <section><h2>Engineering decision</h2><p>{project.decision}</p></section>
-            <section><h2>{project.designCase ? "Design outcome" : "Result"}</h2><p>{project.result}</p></section>
+            <section><h2>Result</h2><p>{project.result}</p></section>
           </div>
         </div>
         {project.screenshots && (

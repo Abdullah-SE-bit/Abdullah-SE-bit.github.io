@@ -36,6 +36,21 @@ function distanceAtY(path: SVGPathElement, length: number, y: number) {
   return (low + high) / 2;
 }
 
+function openingInitial(end: Point, gapWidth: number, mobile: boolean) {
+  const width = Math.min(mobile ? 68 : 108, gapWidth - 16);
+  const height = width * 1.12;
+  const top = end.y - height * 1.34;
+  const at = (x: number, y: number) => (end.x + x * width).toFixed(1) + " " + (top + y * height).toFixed(1);
+  const leftJoin = at(-.29, .57);
+  const rightJoin = at(.30, .55);
+
+  // The head crosses the bar and doubles back before the right leg becomes the outgoing trail.
+  return "M" + at(-.48, 1) + " L" + leftJoin + " L" + at(-.065, .065)
+    + " Q" + at(-.038, 0) + " " + at(.018, 0) + " L" + at(.075, 0)
+    + " L" + rightJoin + " L" + leftJoin + " L" + rightJoin + " L" + at(.49, 1)
+    + " C" + at(.56, 1.17) + " " + at(.23, 1.27) + " " + at(0, 1.34);
+}
+
 function doodlePath(start: Point, end: Point, index: number, width: number, mobile: boolean, leadIn?: Point) {
   const rise = end.y - start.y;
   const drift = end.x - start.x;
@@ -288,8 +303,7 @@ export function HomeMotion() {
         const rect = anchor.getBoundingClientRect();
         return { x: rect.left - bounds.left + rect.width / 2, y: rect.top - bounds.top + rect.height / 2 };
       });
-      const origin = { x: checkpoints[0].x - (mobile ? 39 : 62), y: Math.max(16, checkpoints[0].y - (mobile ? 106 : 184)) };
-      const points = [origin, ...checkpoints];
+      const heroGapWidth = anchors[0].parentElement!.getBoundingClientRect().width;
       function clearance(first: string, last = first): CardBounds {
         const openingCard = wrapper.querySelector(first)!.getBoundingClientRect();
         const closingCard = wrapper.querySelector(last)!.getBoundingClientRect();
@@ -326,12 +340,14 @@ export function HomeMotion() {
       const servicesBottom = wrapper.querySelector(".services-grid")!.getBoundingClientRect().bottom - bounds.top;
       const educationBottom = arrivals[lastEducationStop].getBoundingClientRect().bottom - bounds.top;
       routeLength = 0;
-      segments = points.slice(1).map((end, index) => {
-        const start = points[index];
+      segments = checkpoints.map((end, index) => {
+        const start = checkpoints[index - 1] ?? end;
         const { stageIndex, id } = stops[index];
         const previous = stages[stageIndex - 1];
         let path: string;
-        if (index > firstEducationStop && index <= lastEducationStop) {
+        if (id === "hero") {
+          path = openingInitial(end, heroGapWidth, mobile);
+        } else if (index > firstEducationStop && index <= lastEducationStop) {
           path = `M${start.x.toFixed(1)} ${start.y.toFixed(1)} L${end.x.toFixed(1)} ${end.y.toFixed(1)}`;
         } else if (stageIndex === workIndex) {
           path = pathThroughBoard(start, end, center.x, board.top - bounds.top - 14, center.y - 27, 0);

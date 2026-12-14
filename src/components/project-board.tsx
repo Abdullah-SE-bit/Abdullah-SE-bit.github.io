@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { ArrowUpRight, Github } from "lucide-react";
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
 import { projects, type ProjectSlug } from "@/content/portfolio";
 import { ProjectVisual } from "./project-visual";
 import { TracePoint } from "./reveal-section";
@@ -22,13 +22,31 @@ const frameStyle = {
   "--orbit-width": 2 * extentX / slotSpacing,
   "--orbit-height": 2 * extentY / slotSpacing,
 } as CSSProperties;
+const holdDelay = 450;
+const panTolerance = 10;
+type TouchPress = { pointerId: number; x: number; y: number; timer: number };
 
 export function ProjectBoard({ children }: { children: ReactNode }) {
   const board = useRef<HTMLDivElement>(null);
   const restoringFocus = useRef(false);
+  const touchPress = useRef<TouchPress | null>(null);
+  const suppressReleaseClick = useRef(false);
   const [hovered, setHovered] = useState<ProjectSlug | null>(null);
   const [focused, setFocused] = useState<ProjectSlug | null>(null);
-  const active = hovered ?? focused;
+  const [touchPreview, setTouchPreview] = useState<ProjectSlug | null>(null);
+  const active = hovered ?? focused ?? touchPreview;
+
+  useEffect(() => () => window.clearTimeout(touchPress.current?.timer), []);
+
+  useEffect(() => {
+    if (!touchPreview) return;
+    function dismiss(event: globalThis.PointerEvent) {
+      const preview = board.current?.querySelector("[data-project-touch-preview]");
+      if (event.target instanceof Node && !preview?.contains(event.target)) setTouchPreview(null);
+    }
+    document.addEventListener("pointerdown", dismiss);
+    return () => document.removeEventListener("pointerdown", dismiss);
+  }, [touchPreview]);
 
   useEffect(() => {
     if (!active) return;
@@ -42,15 +60,49 @@ export function ProjectBoard({ children }: { children: ReactNode }) {
       }
       setHovered(null);
       setFocused(null);
+      setTouchPreview(null);
     }
     window.addEventListener("keydown", dismiss);
     return () => window.removeEventListener("keydown", dismiss);
   }, [active]);
 
+  function startTouchPress(event: PointerEvent<HTMLElement>, slug: ProjectSlug) {
+    if (event.pointerType !== "touch" || !event.isPrimary || (event.target as Element).closest(".icon-link")) return;
+    const { pointerId, clientX: x, clientY: y } = event;
+    window.clearTimeout(touchPress.current?.timer);
+    const timer = window.setTimeout(() => {
+      suppressReleaseClick.current = true;
+      setHovered(null);
+      setFocused(null);
+      setTouchPreview(slug);
+    }, holdDelay);
+    touchPress.current = { pointerId, x, y, timer };
+  }
+
+  function finishTouchPress(event: PointerEvent<HTMLElement>) {
+    const press = touchPress.current;
+    if (press?.pointerId !== event.pointerId) return;
+    window.clearTimeout(press.timer);
+    touchPress.current = null;
+  }
+
+  function moveTouchPress(event: PointerEvent<HTMLElement>) {
+    const press = touchPress.current;
+    if (press?.pointerId === event.pointerId &&
+      Math.hypot(event.clientX - press.x, event.clientY - press.y) > panTolerance) finishTouchPress(event);
+  }
+
   return (
     <div className="work-frame" style={frameStyle}>
       {children}
-      <div className="work-grid" ref={board} data-project-preview={active ? "" : undefined}>
+      <div className="work-grid" ref={board} data-project-preview={active ? "" : undefined}
+        onPointerDownCapture={() => { suppressReleaseClick.current = false; }}
+        onClickCapture={(event) => {
+          if (!suppressReleaseClick.current || event.detail === 0) return;
+          suppressReleaseClick.current = false;
+          event.preventDefault();
+          event.stopPropagation();
+        }}>
         <div className="trace-gap work-gap"><TracePoint id="work" /></div>
         {projects.map(({ slug, name, area, summary, stack, repo, diagramLabel }, index) => {
           const expanded = active === slug;
@@ -63,11 +115,25 @@ export function ProjectBoard({ children }: { children: ReactNode }) {
           } as CSSProperties;
           return (
             <article key={slug} className="project-card" style={tileStyle} data-project-motion={slug} data-project-active={expanded ? "" : undefined}
-              onPointerEnter={(event) => { if (event.pointerType === "mouse") setHovered(slug); }}
+              data-project-touch-preview={touchPreview === slug && expanded ? "" : undefined}
+              onPointerDown={(event) => startTouchPress(event, slug)}
+              onPointerMove={moveTouchPress}
+              onPointerUp={finishTouchPress}
+              onPointerCancel={finishTouchPress}
+              onContextMenu={(event) => {
+                if (touchPress.current || suppressReleaseClick.current) event.preventDefault();
+              }}
+              onPointerEnter={(event) => {
+                if (event.pointerType === "mouse") {
+                  setTouchPreview(null);
+                  setHovered(slug);
+                }
+              }}
               onPointerLeave={() => setHovered((current) => current === slug ? null : current)}
               onFocus={(event) => {
                 if (!restoringFocus.current && event.target.matches(":focus-visible")) {
                   setHovered(null);
+                  setTouchPreview(null);
                   setFocused(slug);
                 }
               }}

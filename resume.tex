@@ -78,47 +78,51 @@
 
 \section{Professional Summary}
 \resumeSubHeadingListStart
-  \item \small{Software developer focused on full-stack applications and applied AI, with project experience in retrieval-augmented generation (RAG), multi-agent workflows, and time-series machine learning. Seeking an internship in applied AI engineering or AI product development.}
+  \item \small{Software engineering student building full-stack AI applications with multi-agent workflows, retrieval-augmented generation (RAG), and LLM fine-tuning. Seeking an internship in applied AI engineering or AI product development.}
 \resumeSubHeadingListEnd
 
 \section{Projects}
 \resumeSubHeadingListStart
   \resumeProjectHeading
-    {\textbf{Idea Validator} $|$ \emph{Multi-agent workflows, RAG, PostgreSQL, Redis}}{\githubProject{https://github.com/Abdullah-SE-bit/SCD_Proj}}
+    {\textbf{Idea Validator} $|$ \emph{Multi-agent workflows, QLoRA, Qdrant, Kubernetes}}{\githubProject{https://github.com/Abdullah-SE-bit/SCD_Proj}}
     \resumeItemListStart
-      \resumeItem{Designed a multi-agent workflow that retrieves public evidence, proposes startup ideas, and scores demand, differentiation, feasibility, and risk against a builder's resources.}
-      \resumeItem{Specified rule-based Go, Pivot, and No-Go verdicts with linked evidence and sensitivity checks to show when changes in score weights could change a decision.}
+      \resumeItem{Designed a multi-agent RAG pipeline with Qdrant vector retrieval and a six-dimension rubric that links startup idea scores to public evidence.}
+      \resumeItem{The pipeline serves a Qwen2.5-1.5B-Instruct scorer fine-tuned with 4-bit QLoRA, PEFT, and TRL. It runs quantized GGUF weights via llama.cpp on Kubernetes with a hosted LLM fallback.}
+      \resumeItem{Specified deterministic Go, Pivot, No-Go, and Insuf\kern0pt ficient Evidence verdicts, with sensitivity analysis to test whether changing rubric weights would flip a decision.}
     \resumeItemListEnd
 
   \resumeProjectHeading
     {\textbf{Sabaq AI} $|$ \emph{Next.js, TypeScript, Supabase, pgvector, Gemini}}{\githubProject{https://github.com/Abdullah-SE-bit/SabaqAI}}
     \resumeItemListStart
-      \resumeItem{Contributed to a curriculum-grounded RAG tutor for Pakistani board students, using hybrid retrieval and page citations to answer questions from textbooks.}
-      \resumeItem{Added provider failover and a sources-only response for generation outages. The team reached the finals of the Alkhidmat Bano Qabil AI Hackathon.}
+      \resumeItem{Co-built a tutor for Pakistani board students with curriculum-filtered full-text and pgvector retrieval, confidence gating, and server-side textbook page citation validation.}
+      \resumeItem{Added bounded LLM provider failover and a sources-only response for generation outages. Reached the finals of the Alkhidmat Bano Qabil AI Hackathon as a team.}
     \resumeItemListEnd
 
   \resumeProjectHeading
     {\textbf{FleetPulse AI} $|$ \emph{Python, Streamlit, XGBoost, SHAP, genetic algorithms}}{\githubProject{https://github.com/Artfever/FleetpulseAI}}
     \resumeItemListStart
-      \resumeItem{Led data validation, feature engineering, and inference for turbofan remaining useful life (RUL) on NASA C-MAPSS, extracting 96 features from past-only 30-cycle windows with engine-disjoint splits.}
-      \resumeItem{The team's MLP achieved 18.16 cycles MAE on held-out FD001 engines. In 90 simulations, genetic scheduling reduced weighted tardiness in 30 and tied Earliest Due Date in 60.}
+      \resumeItem{Led schema validation, feature engineering, and inference for turbofan remaining useful life (RUL), extracting 96 features from past-only 30-cycle windows with engine-disjoint splits on NASA C-MAPSS.}
+      \resumeItem{Extended XGBoost inference across FD001--FD004 with operating-condition normalization and model checksum verification. On held-out FD001, the team's MLP achieved 18.16 cycles MAE.}
+      \resumeItem{Used SHAP for prediction explanations and benchmarked genetic scheduling against Earliest Due Date. The genetic algorithm reduced weighted tardiness in 30 of 90 simulations and tied in 60.}
     \resumeItemListEnd
 
   \resumeProjectHeading
-    {\textbf{ReproLab} $|$ \emph{Node.js, JavaScript, Docker, OpenBUGS, RAG}}{\githubProject{https://github.com/Artfever/ReproLab}}
+    {\textbf{ReproLab} $|$ \emph{Node.js, JavaScript, Docker, RAG}}{\githubProject{https://github.com/Artfever/ReproLab}}
     \resumeItemListStart
-      \resumeItem{Built a reproducibility workbench that runs nine legacy scientific engines locally in offline, resource-limited Docker containers.}
-      \resumeItem{Packaged run settings, engine logs, output files, and SHA-256 checksums with engine and container metadata so researchers can audit and rerun analyses.}
+      \resumeItem{Built a local runner for nine legacy engines in offline, resource-limited Docker containers: OpenBUGS, PyMC~2, Caffe, Theano, Chainer, QIIME~1, TopHat2, Cufflinks, and NiftyNet.}
+      \resumeItem{Exported rerun manifests with image and engine versions, run parameters, logs, output files, and SHA-256 checksums to support independent verification.}
+      \resumeItem{The workbench includes a RAG assistant that explains engine options and logs with documentation citations.}
     \resumeItemListEnd
 \resumeSubHeadingListEnd
 
 \section{Technical Skills}
 \resumeSubHeadingListStart
   \item \small{
-    \textbf{Languages}{: Python, TypeScript, JavaScript, SQL, Java, C++, HTML/CSS} \\
-    \textbf{Frameworks \& Runtime}{: Next.js, React, Node.js, Django REST Framework, FastAPI, Flask, Streamlit} \\
-    \textbf{Applied AI}{: RAG, LLM orchestration, LangChain, LangGraph, XGBoost, SHAP} \\
-    \textbf{Data \& DevOps}{: PostgreSQL, Supabase, pgvector, Redis, Docker, Kubernetes, GitHub Actions, Jenkins}
+    \textbf{Languages}{: Python, JavaScript, TypeScript, HTML/CSS} \\
+    \textbf{Frameworks}{: Next.js, React, Django REST Framework, FastAPI, Flask, Streamlit} \\
+    \textbf{Applied AI}{: LLM fine-tuning (QLoRA, PEFT, TRL), RAG, LangChain, LangGraph, XGBoost, SHAP} \\
+    \textbf{Databases}{: PostgreSQL, Supabase, pgvector, Redis, Qdrant} \\
+    \textbf{Tools}{: Docker, Kubernetes, Git, GitHub Actions, Jenkins, llama.cpp}
   }
 \resumeSubHeadingListEnd
 

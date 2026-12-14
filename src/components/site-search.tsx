@@ -7,11 +7,11 @@ import { education, opportunities, profile, projects } from "@/content/portfolio
 
 const entries = [
   { label: "Home", href: "/#top", type: "Section", terms: profile.name },
-  { label: "Services", href: "/#services", type: "Section", terms: `project help ${opportunities.map(({ title, description }) => `${title} ${description}`).join(" ")}` },
-  { label: "Our work", href: "/#work", type: "Section", terms: "projects case studies portfolio" },
+  { label: "My work", href: "/#work", type: "Section", terms: "projects case studies portfolio" },
   { label: "About", href: "/#about", type: "Section", terms: profile.summary },
   { label: "Skills & technologies", href: "/#skills", type: "Section", terms: "codes programming frameworks databases tools" },
   { label: "Education", href: "/#experience", type: "Section", terms: `${profile.university} ${education.degree}` },
+  { label: "Services", href: "/#services", type: "Section", terms: `project help ${opportunities.map(({ title, description }) => `${title} ${description}`).join(" ")}` },
   { label: "Contact", href: "/#contact", type: "Section", terms: "email whatsapp phone social start a project" },
   ...projects.map(({ slug, name, stack, area }) => ({
     label: name, href: "/work/" + slug, type: "Project", terms: [area, ...stack].join(" "),

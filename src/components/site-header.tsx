@@ -10,10 +10,10 @@ import { SiteSearch } from "./site-search";
 
 const sections = [
   { id: "top", label: "Home" },
-  { id: "services", label: "Services" },
-  { id: "work", label: "Our work" },
+  { id: "work", label: "My work" },
   { id: "about", label: "About" },
   { id: "experience", label: "Education" },
+  { id: "services", label: "Services" },
   { id: "contact", label: "Contact" },
 ];
 
